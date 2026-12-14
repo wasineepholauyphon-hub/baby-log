@@ -648,7 +648,7 @@ actions.nsave=()=>{prof={...prof,name:$('#nn').value.trim()};putMetaL('profile',
 const MT={
  mw:['⚖️','น้ำหนัก','#2346c8'],bp:['❤️','ความดัน','#e0443a'],mt:['🌡️','วัดไข้','#e07a3a'],lo:['🩸','น้ำคาวปลา','#b3261e'],
  pn:['🩹','แผล/ปวด','#8a5a3c'],md:['😊','อารมณ์','#d63c78'],ms:['🛌','การนอนแม่','#5b6fe0'],mm:['💊','ยา/วิตามิน','#14955f'],
- br:['🤱','เต้านม','#c75bd6'],mn:['📝','โน้ตแม่','#6b7390']
+ br:['🤱','เต้านม','#c75bd6'],bm:['🚽','ขับถ่าย','#9a6a2f'],mn:['📝','โน้ตแม่','#6b7390']
 };
 const MOODS=[['😄','ดีมาก'],['🙂','ดี'],['😐','เฉยๆ'],['😟','กังวล/เหนื่อย'],['😢','เศร้า']];
 const mEntries=()=>Object.values(mom.e).filter(e=>!e.del).sort((a,b)=>b.t-a.t);
@@ -660,6 +660,7 @@ function mWarn(e){
   if(e.type==='lo'&&e.amt==='มาก (ชุ่มใน 1 ชม.)')return'เลือดออกมากจนชุ่มผ้าอนามัยภายใน 1 ชั่วโมง ให้ไปโรงพยาบาลทันที';
   if(e.type==='md'&&e.q2)return'คำตอบ 2Q มีข้อที่ตอบว่า "มี" แปลว่าอาจมีภาวะซึมเศร้า ควรคุยกับแพทย์หรือพยาบาลเพื่อประเมินเพิ่ม หรือโทรปรึกษา 1323 ได้ตลอด 24 ชม.';
   if(e.type==='br'&&/ก้อน|แดง/.test(e.what||''))return'เต้านมแดง ร้อน หรือเป็นก้อน อาจเป็นท่อน้ำนมอุดตันหรือเต้านมอักเสบ ให้ประคบอุ่นและให้ลูกดูดบ่อยๆ ถ้ามีไข้ร่วมด้วยควรพบแพทย์';
+  if(e.type==='bm'&&/เลือด/.test(e.sign||''))return'มีเลือดปนอุจจาระ มักเกิดจากริดสีดวงหรือแผลที่ทวารหลังคลอด ถ้าเลือดออกมาก ปวดมาก หรือไม่หยุด ควรพบแพทย์';
   if(e.type==='pn'&&e.score>=7)return'ปวดมาก ควรปรึกษาแพทย์ โดยเฉพาะถ้าแผลบวมแดงหรือมีหนอง';
   return'';
 }
@@ -668,7 +669,7 @@ function mDetail(e){switch(e.type){
  case'lo':return[e.amt,e.color,e.clot?'มีลิ่มเลือด':''].filter(Boolean).join(' · ');
  case'pn':return[e.where,'ปวด '+e.score+'/10',e.sign].filter(Boolean).join(' · ');
  case'md':return e.mood+(e.q2!==undefined?(e.q2?' · 2Q: มีข้อที่ตอบ "มี"':' · 2Q: ปกติ'):'');
- case'ms':return e.h+' ชม.';case'mm':case'br':return e.what||'';default:return e.memo||'';}}
+ case'ms':return e.h+' ชม.';case'bm':return[e.kind,e.sign].filter(Boolean).join(' · ');case'mm':case'br':return e.what||'';default:return e.memo||'';}}
 function last(type){return mEntries().find(e=>e.type===type)}
 function rMom(){
   const pp=prof.bd?Math.floor((Date.now()-parseKey(prof.bd))/864e5):null;
@@ -680,7 +681,11 @@ function rMom(){
   if(prof.bd){const due=parseKey(prof.bd);due.setDate(due.getDate()+42);const a=mom.appt.pp6;
     ck=`<div class="vac" role="button" tabindex="0" data-mappt="pp6"><span class="d">ตรวจหลังคลอด 6 สัปดาห์<small>ตรวจแผล มดลูก ความดัน วางแผนคุมกำเนิด คัดกรองซึมเศร้า</small></span><span class="tag ${a?'done':(due<new Date()?'due':'later')}">${a?'ไปแล้ว '+esc(thDate(parseKey(a),{day:'numeric',month:'short'})):esc(thDate(due,{day:'numeric',month:'short',year:'2-digit'}))}</span></div>`}
   else ck='<p class="note">ใส่วันเกิดลูกที่แท็บ "ข้อมูลลูก" เพื่อนับวันหลังคลอดและวันนัดตรวจ 6 สัปดาห์</p>';
-  $('#mcheck').innerHTML=ck;
+  const bms=mEntries().filter(e=>e.type==='bm'&&e.kind!=='ยังไม่ได้ถ่าย'),lb=bms[0];
+  let bt='';
+  if(lb){const dd=Math.floor((new Date(dkey(new Date())+'T00:00')-new Date(dkey(new Date(lb.t))+'T00:00'))/864e5);
+    bt=`<p class="since">🚽 ถ่ายล่าสุด <b>${dd===0?'วันนี้':dd+' วันก่อน'}</b> (${esc(lb.kind||'-')})</p>`+(dd>=3?'<div class="alert">ไม่ได้ถ่าย 3 วันขึ้นไป ดื่มน้ำ กินผักผลไม้ และเดินบ่อยๆ ถ้ายังไม่ถ่ายหรือปวดท้องมาก ปรึกษาแพทย์หรือเภสัชกรเรื่องยาระบาย (บอกด้วยว่าให้นมลูก)</div>':'');}
+  $('#mcheck').innerHTML=bt+ck;
   $('#mquick').innerHTML=Object.entries(MT).map(([k,[em,n,c]])=>`<button class="q" data-mq="${k}" style="--qc:${c}"><span class="em" aria-hidden="true">${em}</span>${n}</button>`).join('');
   const l=mEntries().slice(0,40);
   $('#mlist').innerHTML=l.length?l.map(e=>`<li data-me="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(thDate(new Date(e.t),{day:'numeric',month:'short'}))}<br><small style="font-weight:400">${esc(hm(e.t))}</small></span><span class="dot" style="background:${MT[e.type][2]}"></span><span class="d">${MT[e.type][1]}${mWarn(e)?' ⚠':''}<small>${esc(mDetail(e))}${e.memo&&e.type!=='mn'?' · '+esc(e.memo):''}</small></span></li>`).join(''):'<li class="empty">ยังไม่มีบันทึก แตะปุ่มด้านบนเพื่อเริ่ม</li>';
@@ -699,6 +704,7 @@ function mQuick(k){
    ms:'<label>คืนที่ผ่านมานอนได้รวม</label>'+chips('h',['2','3','4','5','6','7','8']),
    mm:chips('what',['ธาตุเหล็ก','แคลเซียม','ไอโอดีน/โฟลิก','วิตามินรวม','ยาแก้ปวด','ยาปฏิชีวนะ','ยาขับน้ำคาวปลา'],1)+'<label for="m1">อื่นๆ</label><input id="m1">',
    br:chips('what',['คัดตึง','เจ็บหัวนม','หัวนมแตก','น้ำนมน้อย','น้ำนมมาก','แดงร้อน','เป็นก้อน'],1),
+   bm:'<label>วันนี้ถ่ายเป็นอย่างไร</label>'+chips('kind',['ถ่ายปกติ','แข็ง/ถ่ายยาก','เหลว','ยังไม่ได้ถ่าย'])+'<label>อาการร่วม (เลือกได้หลายข้อ)</label>'+chips('sign',['ต้องเบ่งมาก','เจ็บ/แสบ','ริดสีดวง','มีเลือดปน','ท้องอืด'],1)+'<p class="note">หลังคลอดท้องผูกพบบ่อย ดื่มน้ำมากๆ กินผักผลไม้ เดินบ่อยๆ ถ้ามีแผลฝีเย็บหรือแผลผ่าคลอด อย่าเบ่งแรง</p>',
    mn:'<textarea id="m1"></textarea>'
   }[k];
   open(h+f+(k==='mn'?'':'<label for="mmemo">หมายเหตุ</label><input id="mmemo">')+save);
@@ -716,6 +722,7 @@ panel.addEventListener('click',ev=>{
   if(k==='md'){e.mood=grp('mood')[0]||'';const q=[grp('q1')[0],grp('q2')[0]];if(q[0]||q[1])e.q2=q.includes('มี');if(!e.mood&&e.q2===undefined)return;if(!e.mood)e.mood='–'}
   if(k==='ms'){e.h=+(grp('h')[0]||0);if(!e.h)return}
   if(k==='mm'||k==='br'){e.what=[...grp('what'),(k==='mm'?$('#m1').value.trim():'')].filter(Boolean).join(', ');if(!e.what)return}
+  if(k==='bm'){e.kind=grp('kind')[0]||'';e.sign=grp('sign').join(', ');if(!e.kind&&!e.sign)return}
   if(k==='mn'){e.memo=$('#m1').value.trim();if(!e.memo)return}
   mAdd(e);
 });
