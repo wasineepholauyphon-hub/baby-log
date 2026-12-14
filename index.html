@@ -420,7 +420,7 @@ function rToday(){
   const lst=[...list].reverse();
   $('#list').innerHTML=lst.length?lst.map(e=>{
     const warn=(e.type==='poo'&&/⚠/.test(e.color||''))||(e.type==='temp'&&e.v>=37.5);
-    return`<li data-e="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(hm(e.t))}</span><span class="dot" style="background:${TYPES[e.type].c}"></span><span class="d">${TYPES[e.type].n}${warn?' ⚠':''}<small>${esc(detail(e))}${e.memo?' · '+esc(e.memo):''}</small></span></li>`;
+    return`<li data-e="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(hm(e.t))}</span><span class="dot" style="background:${TYPES[e.type].c}"></span><span class="d">${TYPES[e.type].n}${warn?' ⚠':''}<small>${esc([detail(e),e.memo].filter(Boolean).join(' · '))}</small></span></li>`;
   }).join(''):'<li class="empty">ยังไม่มีรายการ แตะปุ่มด้านบนเพื่อเริ่มบันทึก</li>';
   // vaccine banner
   const nx=nextVac();
@@ -593,8 +593,19 @@ function editEntry(id){
   const e=entries(cur).find(x=>x.id===id);if(!e)return;
   const amt=(e.type==='bottle'||e.type==='pump')?`<label for="eamt">ปริมาณ (${esc(e.u)})</label><input id="eamt" type="number" step="0.1" value="${esc(e.amt)}">`:'';
   const tv=e.type==='temp'?`<label for="etv">อุณหภูมิ</label><input id="etv" type="number" step="0.1" value="${esc(e.v)}">`:'';
+  const ch=(name,arr,sel,multi)=>`<div class="chips" data-grp="${name}"${multi?' data-multi="1"':''}>${arr.map(x=>`<button class="chip${sel.includes(x)?' on':''}" data-opt="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  const split=v=>String(v||'').split(', ').filter(Boolean);
+  const ex={
+    bottle:()=>'<label>ประเภท</label>'+ch('swap',['นมขวด','นมแม่ (เข้าเต้า)'],['นมขวด'])+'<label>ชนิดนมในขวด</label>'+ch('kind',['นมแม่','นมผง'],[e.kind]),
+    breast:()=>'<label>ประเภท</label>'+ch('swap',['นมแม่ (เข้าเต้า)','นมขวด'],['นมแม่ (เข้าเต้า)'])+`<label for="ebamt">ถ้าเปลี่ยนเป็นนมขวด ใส่ปริมาณ (${prof.unit})</label><input id="ebamt" type="number" inputmode="decimal" step="0.1">`+ch('bkind',['นมแม่','นมผง'],[pref.kind])+'<label>ข้าง</label>'+ch('side',['ซ้าย','ขวา','ทั้งสองข้าง'],[e.side])+`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
+    poo:()=>'<label>ประเภท</label>'+ch('swap',['อึ','ฉี่'],['อึ'])+'<label>สี</label>'+ch('pc',POO.map(x=>x[0]),[e.color])+'<label>ลักษณะ</label>'+ch('tex',PTEX,split(e.tex),1)+`<label class="sw" style="color:var(--ink)"><input type="checkbox" id="epee" ${e.pee?'checked':''} style="width:24px;min-height:24px"> มีฉี่ด้วย</label>`,
+    med:()=>`<label for="ewhat">ชื่อยาและขนาด</label><input id="ewhat" value="${esc(e.what||'')}">`,
+    tummy:()=>`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
+    pee:()=>'<label>เปลี่ยนเป็น</label>'+ch('swap',['ฉี่','อึ'],['ฉี่'])
+  }[e.type];
+  const xtra=ex?ex():'';
   const te=e.type==='sleep'?`<label for="ete">ตื่นเวลา</label><input id="ete" type="datetime-local" value="${e.te?toLocalInput(e.te):''}">`:'';
-  open(`<h3>${TYPES[e.type].n}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${amt}${tv}<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}"><div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
+  open(`<h3>${TYPES[e.type].n}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${xtra}${amt}${tv}<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}"><div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
 }
 const actions={
   close,
@@ -605,6 +616,16 @@ const actions={
     if($('#eamt'))e.amt=parseFloat($('#eamt').value)||e.amt;
     if($('#etv'))e.v=parseFloat($('#etv').value)||e.v;
     if($('#ete')){const x=new Date($('#ete').value).getTime();e.te=x||null}
+    const g=n=>grp(n);
+    if(e.type==='bottle'&&g('kind')[0])e.kind=g('kind')[0];
+    if(e.type==='breast'){if(g('side')[0])e.side=g('side')[0];e.min=+$('#emin').value||0}
+    if(e.type==='tummy')e.min=+$('#emin').value||0;
+    if(e.type==='poo'){if(g('pc')[0])e.color=g('pc')[0];e.tex=g('tex').join(', ');e.pee=$('#epee').checked}
+    if(e.type==='med')e.what=$('#ewhat').value.trim();
+    if(e.type==='bottle'&&g('swap')[0]==='นมแม่ (เข้าเต้า)'){e.type='breast';e.side=e.side||'ซ้าย';e.min=e.min||0}
+    else if(e.type==='breast'&&g('swap')[0]==='นมขวด'){e.type='bottle';e.amt=parseFloat($('#ebamt').value)||0;e.u=prof.unit;e.kind=g('bkind')[0]||'นมแม่'}
+    else if(e.type==='poo'&&g('swap')[0]==='ฉี่'){e.type='pee'}
+    else if(e.type==='pee'&&g('swap')[0]==='อึ'){e.type='poo';e.pee=true;e.color='';e.tex=''}
     const nk=dkey(new Date(e.t));
     if(nk!==cur){putEntry(cur,{...e,del:true});putEntry(nk,{...e,id:uid()})}else putEntry(cur,e);
     close();
@@ -691,9 +712,11 @@ function rMom(){
   $('#mlist').innerHTML=l.length?l.map(e=>`<li data-me="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(thDate(new Date(e.t),{day:'numeric',month:'short'}))}<br><small style="font-weight:400">${esc(hm(e.t))}</small></span><span class="dot" style="background:${MT[e.type][2]}"></span><span class="d">${MT[e.type][1]}${mWarn(e)?' ⚠':''}<small>${esc(mDetail(e))}${e.memo&&e.type!=='mn'?' · '+esc(e.memo):''}</small></span></li>`).join(''):'<li class="empty">ยังไม่มีบันทึก แตะปุ่มด้านบนเพื่อเริ่ม</li>';
 }
 const numForm=(id,lab,step,go)=>`<label for="${id}">${lab}</label><input id="${id}" type="number" inputmode="decimal" step="${step}">`;
-function mQuick(k){
+function mQuick(k,old){
+  const o=old||{},sp=v=>String(v??'').split(', ').filter(Boolean);
+  const sel={amt:[o.amt],color:[o.color],where:[o.where],score:[String(o.score??'')],sign:sp(o.sign),kind:[o.kind],mood:[o.mood],h:[String(o.h??'')],what:sp(o.what),q1:[o.qa&&o.qa[0]],q2:[o.qa&&o.qa[1]]};
   const h=`<h3>${MT[k][0]} ${MT[k][1]}</h3>`,save=`<button class="btn" data-ms="${k}" style="width:100%;margin-top:12px">บันทึก</button>`;
-  const chips=(name,arr,multi)=>`<div class="chips" data-grp="${name}"${multi?' data-multi="1"':''}>${arr.map(x=>`<button class="chip" data-opt="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  const chips=(name,arr,multi)=>`<div class="chips" data-grp="${name}"${multi?' data-multi="1"':''}>${arr.map(x=>`<button class="chip${(sel[name]||[]).includes(x)?' on':''}" data-opt="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   const f={
    mw:numForm('m1','น้ำหนัก (กก.)','0.1'),
    bp:'<div class="row">'+'<div>'+numForm('m1','ตัวบน','1')+'</div><div>'+numForm('m2','ตัวล่าง','1')+'</div><div>'+numForm('m3','ชีพจร','1')+'</div></div>',
@@ -707,7 +730,13 @@ function mQuick(k){
    bm:'<label>วันนี้ถ่ายเป็นอย่างไร</label>'+chips('kind',['ถ่ายปกติ','แข็ง/ถ่ายยาก','เหลว','ยังไม่ได้ถ่าย'])+'<label>อาการร่วม (เลือกได้หลายข้อ)</label>'+chips('sign',['ต้องเบ่งมาก','เจ็บ/แสบ','ริดสีดวง','มีเลือดปน','ท้องอืด'],1)+'<p class="note">หลังคลอดท้องผูกพบบ่อย ดื่มน้ำมากๆ กินผักผลไม้ เดินบ่อยๆ ถ้ามีแผลฝีเย็บหรือแผลผ่าคลอด อย่าเบ่งแรง</p>',
    mn:'<textarea id="m1"></textarea>'
   }[k];
-  open(h+f+(k==='mn'?'':'<label for="mmemo">หมายเหตุ</label><input id="mmemo">')+save);
+  let html=h+(old?`<label for="mtime">เวลา</label><input id="mtime" type="datetime-local" value="${toLocalInput(o.t)}">`:'')+f+(k==='mn'?'':`<label for="mmemo">หมายเหตุ</label><input id="mmemo" value="${esc(o.memo||'')}">`);
+  if(old)html=html.replace('data-ms=','data-eid="'+esc(o.id)+'" data-ms=');
+  open(html+(old?save.replace('data-ms=','data-eid="'+esc(o.id)+'" data-ms=')+`<button class="btn del" data-act="mdel" data-id="${esc(o.id)}" style="width:100%;margin-top:8px">ลบรายการนี้</button>`:save));
+  if(old){const fill=(id,v)=>{const x=$('#'+id);if(x&&v!==undefined&&v!=='')x.value=v};
+    if(k==='mw'||k==='mt')fill('m1',o.v);if(k==='bp'){fill('m1',o.sys);fill('m2',o.dia);fill('m3',o.pulse)}
+    if(k==='mn')fill('m1',o.memo);if(k==='mm'){const known=[...panel.querySelectorAll('[data-grp=what] [data-opt]')].map(b=>b.dataset.opt);fill('m1',sp(o.what).filter(x=>!known.includes(x)).join(', '))}
+    if(k==='lo'&&o.clot)$('#mclot').checked=true}
 }
 function grp(n){return[...panel.querySelectorAll(`[data-grp="${n}"] .on`)].map(b=>b.dataset.opt)}
 panel.addEventListener('click',ev=>{
@@ -719,11 +748,12 @@ panel.addEventListener('click',ev=>{
   if(k==='bp'){e.sys=v('m1');e.dia=v('m2');e.pulse=v('m3')||'';if(!(e.sys>0&&e.dia>0))return}
   if(k==='lo'){e.amt=grp('amt')[0]||'';e.color=grp('color')[0]||'';e.clot=$('#mclot').checked;if(!e.amt&&!e.color)return}
   if(k==='pn'){e.where=grp('where')[0]||'';e.score=+(grp('score')[0]||0);e.sign=grp('sign').join(', ')}
-  if(k==='md'){e.mood=grp('mood')[0]||'';const q=[grp('q1')[0],grp('q2')[0]];if(q[0]||q[1])e.q2=q.includes('มี');if(!e.mood&&e.q2===undefined)return;if(!e.mood)e.mood='–'}
+  if(k==='md'){e.mood=grp('mood')[0]||'';const q=[grp('q1')[0],grp('q2')[0]];if(q[0]||q[1]){e.q2=q.includes('มี');e.qa=q}if(!e.mood&&e.q2===undefined)return;if(!e.mood)e.mood='–'}
   if(k==='ms'){e.h=+(grp('h')[0]||0);if(!e.h)return}
   if(k==='mm'||k==='br'){e.what=[...grp('what'),(k==='mm'?$('#m1').value.trim():'')].filter(Boolean).join(', ');if(!e.what)return}
   if(k==='bm'){e.kind=grp('kind')[0]||'';e.sign=grp('sign').join(', ');if(!e.kind&&!e.sign)return}
   if(k==='mn'){e.memo=$('#m1').value.trim();if(!e.memo)return}
+  if(b.dataset.eid){const id=b.dataset.eid,nt=new Date(($('#mtime')||{}).value).getTime();e.id=id;e.t=nt||mom.e[id].t;mom.e[id]=e;lsSave();close();rMom();toast('แก้ไขแล้ว');return}
   mAdd(e);
 });
 actions.mdel=id=>{if(mom.e[id]){mom.e[id]={...mom.e[id],del:true};lsSave()}close();rMom()};
@@ -731,7 +761,7 @@ actions.appt=()=>{const d=$('#ad').value;if(d)mom.appt.pp6=d;else delete mom.app
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-mq],[data-me],[data-mappt]');if(!t||panel.contains(t))return;
   if(t.dataset.mq)mQuick(t.dataset.mq);
-  else if(t.dataset.me){const e=mom.e[t.dataset.me];if(e)open(`<h3>${MT[e.type][0]} ${MT[e.type][1]}</h3><p>${esc(thDate(new Date(e.t)))} ${esc(hm(e.t))}</p><p>${esc(mDetail(e))}${e.memo&&e.type!=='mn'?'<br>'+esc(e.memo):''}</p><div class="row"><button class="btn alt" data-act="close">ปิด</button><button class="btn del" data-act="mdel" data-id="${esc(e.id)}">ลบ</button></div>`)}
+  else if(t.dataset.me){const e=mom.e[t.dataset.me];if(e)mQuick(e.type,e)}
   else if(t.dataset.mappt)open(`<h3>ตรวจหลังคลอด 6 สัปดาห์</h3><label for="ad">วันที่ไปตรวจ (เว้นว่างถ้ายังไม่ได้ไป)</label><input id="ad" type="date" value="${esc(mom.appt.pp6||'')}"><button class="btn" data-act="appt" style="width:100%;margin-top:12px">บันทึก</button>`);
 });
 const THEMES=[['ฟ้า','#2346c8'],['ชมพู','#d63c78'],['ม่วง','#7445d1'],['มิ้นต์','#0f8f7c'],['ส้มพีช','#e0662e'],['แดงเชอร์รี่','#c42b3b'],['ครามเข้ม','#1d4e89'],['น้ำตาลโกโก้','#8a5a3c']];
