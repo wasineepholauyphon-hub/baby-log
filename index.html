@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2346c8">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="บันทึกลูก">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6ff,#0b1128);--card:light-dark(#fff,#151d3d);--ink:light-dark(#141a33,#eef1ff);--mute:light-dark(#5b6380,#a3abcc);--brand:#2346c8;--brand2:light-dark(#e3e9ff,#1f2a5a);--acc:#ff5a4e;--ok:#14955f;--warn:#d98a00;--line:light-dark(#dfe4f5,#27315e)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ff,#0b1128);--card:light-dark(#fff,#151d3d);--ink:light-dark(#141a33,#eef1ff);--mute:light-dark(#5b6380,#a3abcc);--brand:#2346c8;--brand2:color-mix(in srgb,var(--brand) 14%,var(--card));--acc:#ff5a4e;--ok:#14955f;--warn:#d98a00;--line:light-dark(#dfe4f5,#27315e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
@@ -46,7 +46,12 @@ main{max-width:760px;margin:-52px auto 0;padding:0 12px 110px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .q{min-height:76px;border-radius:16px;background:var(--brand2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:500;font-size:15px;padding:6px}
-.q svg{width:28px;height:28px}
+.q svg{width:28px;height:28px}.q .em{font-size:28px;line-height:1.1}
+.q{background:color-mix(in srgb,var(--qc,var(--brand)) 16%,var(--card))}
+.av{font-size:40px;line-height:1;width:58px;height:58px;border-radius:50%;background:#ffffff33;display:flex;align-items:center;justify-content:center;flex:none}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}.swatches button{width:48px;height:48px;border-radius:50%;border:3px solid transparent}.swatches button.on{border-color:var(--ink)}
+.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:6px 0 12px}.emos button{font-size:28px;height:52px;border-radius:12px;background:var(--brand2)}.emos button.on{outline:3px solid var(--brand)}
+header{position:relative;overflow:hidden}.deco{position:absolute;right:10px;top:calc(6px + env(safe-area-inset-top));font-size:22px;opacity:.5;letter-spacing:6px;pointer-events:none}
 .q:active{transform:scale(.96)}
 .q.on{background:var(--acc);color:#fff}
 .q small{font-size:12px;font-weight:400}
@@ -121,7 +126,7 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><div><button id="bnamebtn" aria-label="แก้ชื่อลูก" style="color:#fff;text-align:start;padding:0;display:flex;align-items:center;gap:8px"><h1 id="bname">ลูกน้อย</h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="age" id="bage">ใส่วันเกิดที่แท็บ "ข้อมูลลูก"</div></div></div>
+  <span class="deco" id="deco" aria-hidden="true"></span><div class="top" style="justify-content:flex-start;gap:12px"><span class="av" id="av" role="button" tabindex="0" aria-label="เลือกอิโมจิประจำตัวลูก"></span><div><button id="bnamebtn" aria-label="แก้ชื่อลูก" style="color:#fff;text-align:start;padding:0;display:flex;align-items:center;gap:8px"><h1 id="bname">ลูกน้อย</h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="age" id="bage">ใส่วันเกิดที่แท็บ "ข้อมูลลูก"</div></div></div>
   <div class="daynav" id="daynav"><button id="prev" aria-label="วันก่อน">‹</button><b id="dlabel">วันนี้</b><button id="next" aria-label="วันถัดไป">›</button></div>
   <div class="status" id="sync"></div>
 </div></header>
@@ -183,6 +188,12 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
     <label for="p-unit">หน่วยนม</label><select id="p-unit"><option value="oz">ออนซ์ (oz)</option><option value="ml">มิลลิลิตร (ml)</option></select>
     <label class="sw" style="margin-top:12px;color:var(--ink)"><input id="p-hbv" type="checkbox" style="width:24px;min-height:24px"> แม่เป็นพาหะไวรัสตับอักเสบบี (ลูกต้องได้ HB2 ตอน 1 เดือน)</label>
     <button class="btn" id="psave" style="width:100%;margin-top:12px">บันทึกข้อมูลลูก</button>
+  </div>
+  <div class="card">
+    <h2>ตกแต่งแอป</h2>
+    <label>สีธีม</label><div class="swatches" id="sws"></div>
+    <label>อิโมจิประจำตัวลูก</label><div class="emos" id="emos"></div>
+    <label class="sw" style="color:var(--ink)"><input id="p-emo" type="checkbox" style="width:24px;min-height:24px"> ใช้อิโมจิบนปุ่มบันทึก</label>
   </div>
   <div class="card">
     <h2>สำรองและย้ายข้อมูล</h2>
@@ -379,10 +390,11 @@ function rToday(){
     return`<i style="left:${p}%;background:${TYPES[e.type].c}" title="${esc(TYPES[e.type].n)}"></i>`;
   }).join('');
   // quick
+  const EMO={bottle:'🍼',breast:'🤱',pump:'🥛',pee:'💧',poo:'💩',sleep:'😴',temp:'🌡️',med:'💊',bath:'🛁',tummy:'🐢',note:'📝'};
   const q=['bottle','breast','pump','pee','poo','sleep','temp','med','bath','tummy','note'];
   $('#quick').innerHTML=q.map(k=>{
     const on=k==='sleep'&&sl;
-    return`<button class="q${on?' on':''}" data-q="${k}">${svg(k)}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
+    return`<button class="q${on?' on':''}" data-q="${k}" style="--qc:${TYPES[k].c}">${prof.emo===false?svg(k):'<span class="em" aria-hidden="true">'+(on?'🌞':EMO[k])+'</span>'}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
   }).join('');
   // list
   const lst=[...list].reverse();
@@ -480,7 +492,7 @@ function drawG(pts){
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)*.95,y1=Math.max(...ys)*1.05;
   const X=x=>P+(x-x0)/(x1-x0||1)*(W-P*2),Y=y=>H-P+((y0-y)/(y1-y0||1))*(H-P*2);
   const d=pts.map((p,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join(' ');
-  el.innerHTML=`<path d="${d}" fill="none" stroke="#2346c8" stroke-width="3"/>`+pts.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="4" fill="#ff5a4e"/>`).join('')+
+  el.innerHTML=`<path d="${d}" fill="none" style="stroke:var(--brand)" stroke-width="3"/>`+pts.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="4" fill="#ff5a4e"/>`).join('')+
    `<text x="2" y="${Y(Math.max(...ys))+4}" font-size="11" fill="currentColor" opacity=".6">${esc(Math.max(...ys))}</text><text x="2" y="${Y(Math.min(...ys))+4}" font-size="11" fill="currentColor" opacity=".6">${esc(Math.min(...ys))}</text><text x="${X(xs.at(-1))}" y="${Y(ys.at(-1))-10}" text-anchor="end" font-size="13" fill="currentColor">${esc(ys.at(-1)+U)}</text><text x="${P}" y="${H-6}" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x0),{day:'numeric',month:'short'}))}</text><text x="${W-P}" y="${H-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x1),{day:'numeric',month:'short'}))}</text>`;
 }
 const NAV=[['today','home','วันนี้'],['hist','hist','ย้อนหลัง'],['vac','vac','วัคซีน'],['grow','grow','การเติบโต'],['me','me','ข้อมูลลูก']];
@@ -612,8 +624,25 @@ $('#rng').onclick=ev=>{const b=ev.target.closest('[data-rng]');if(!b)return;rng=
 $('#gseg').onclick=ev=>{const b=ev.target.closest('[data-gf]');if(!b)return;gf=b.dataset.gf;$('#gseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rGrow()};
 $('#bnamebtn').onclick=()=>open(`<h3>ชื่อลูก</h3><label for="nn">ชื่อเล่น</label><input id="nn" value="${esc(prof.name||'')}" placeholder="พิมพ์ชื่อเล่นของลูก"><button class="btn" data-act="nsave" style="width:100%;margin-top:12px">บันทึกชื่อ</button>`);
 actions.nsave=()=>{prof={...prof,name:$('#nn').value.trim()};putMetaL('profile',prof);fillProf();close();render();toast('เปลี่ยนชื่อแล้ว')};
-function fillProf(){$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv}
-$('#psave').onclick=()=>{prof={name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
+const THEMES=[['ฟ้า','#2346c8'],['ชมพู','#d63c78'],['ม่วง','#7445d1'],['มิ้นต์','#0f8f7c'],['ส้มพีช','#e0662e'],['แดงเชอร์รี่','#c42b3b'],['ครามเข้ม','#1d4e89'],['น้ำตาลโกโก้','#8a5a3c']];
+const AVS=['👶','🍼','🧸','🐣','🐥','🐰','🐻','🐼','🐨','🦁','🐯','🐶','🐱','🦊','🐳','🦄','🌈','⭐','🌙','☀️','🌸','🌼','🍓','🍑','🎀','🚀','🦕','💙','💗','🤍'];
+const DECO={'👶':'🍼⭐','🧸':'⭐🌙','🐣':'🌼🐥','🐰':'🥕🌸','🐻':'🍯⭐','🐳':'🫧🌊','🦄':'🌈✨','🌈':'☁️✨','🚀':'⭐🌙','🦕':'🌿⭐','🌸':'🌸🌼','🍓':'🍓💗'};
+function applyDeco(){
+  const c=(THEMES.find(t=>t[1]===prof.theme)||THEMES[0])[1];
+  document.documentElement.style.setProperty('--brand',c);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;
+  const e=AVS.includes(prof.avatar)?prof.avatar:'👶';$('#av').textContent=e;$('#deco').textContent=DECO[e]||'✨⭐';
+  $('#sws').innerHTML=THEMES.map(([n,c2])=>`<button data-th="${c2}" class="${c2===c?'on':''}" style="background:${c2}" aria-label="${n}" title="${n}"></button>`).join('');
+  $('#emos').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===e?'on':''}">${a}</button>`).join('');
+  $('#p-emo').checked=prof.emo!==false;
+}
+function setDeco(o){prof={...prof,...o};putMetaL('profile',prof);applyDeco();render()}
+$('#sws').onclick=ev=>{const b=ev.target.closest('[data-th]');if(b)setDeco({theme:b.dataset.th})};
+$('#emos').onclick=ev=>{const b=ev.target.closest('[data-av]');if(b)setDeco({avatar:b.dataset.av})};
+$('#p-emo').onchange=ev=>setDeco({emo:ev.target.checked});
+$('#av').onclick=()=>{setView('me');setTimeout(()=>$('#emos').scrollIntoView({block:'center'}),50)};
+function fillProf(){applyDeco();$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv}
+$('#psave').onclick=()=>{prof={...prof,name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
 function daySummaryText(k){const s=summarize(k);return`${prof.name||'ลูก'} ${thDate(parseKey(k))}\nนมขวด ${fmtAmt(s.milk)} · กินนม ${s.feeds} มื้อ · ฉี่ ${s.pee} · อึ ${s.poo} · นอน ${dur(s.sleep)}`+(s.pump?` · ปั๊ม ${fmtAmt(s.pump)}`:'')+'\n'+entries(k).map(e=>hm(e.t)+' '+TYPES[e.type].n+' '+detail(e)+(e.memo?' ('+e.memo+')':'')).join('\n')}
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(daySummaryText(dkey(new Date())));toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
 $('#csv').onclick=async()=>{
