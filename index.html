@@ -101,6 +101,16 @@ th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}
 th{font-weight:500;color:var(--mute);font-size:13px}
 .bar{height:8px;background:var(--brand);border-radius:4px}
 .note{font-size:13px;color:var(--mute)}
+.ch{margin:6px 0 16px}.ch h3{font-size:16px;margin:0 0 6px}.ch h3 span{font:400 13px "IBM Plex Sans Thai",sans-serif;color:var(--mute)}
+.cols{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line);position:relative}
+.cols>div{flex:1;border-radius:4px 4px 0 0;min-height:1px;position:relative}
+.cols>div.part{opacity:.45}
+.ref{position:absolute;left:0;right:0;border-top:2px dashed var(--acc);pointer-events:none}
+.ref em{position:absolute;right:0;top:-18px;font-size:11px;color:var(--acc);font-style:normal}
+.xl{display:flex;gap:2px;font-size:11px;color:var(--mute)}.xl span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.prow{display:flex;align-items:center;gap:6px;margin:3px 0}.prow b{width:46px;font-size:12px;font-weight:500;flex:none}
+.pbar{position:relative;flex:1;height:18px;background:var(--brand2);border-radius:5px;overflow:hidden}.pbar i{position:absolute;top:0;bottom:0}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
 .status{font-size:13px;opacity:.85;margin-top:4px}
 a{color:inherit}
 .hide{display:none!important}
@@ -134,7 +144,14 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
 </section>
 
 <section id="v-hist" class="hide">
-  <div class="card"><h2>สรุป 14 วันล่าสุด</h2><div class="scroll"><table id="hist"></table></div>
+  <div class="card"><h2>แนวโน้มของลูก</h2>
+    <div class="seg" id="rng"><button data-rng="7" class="on">7 วัน</button><button data-rng="30">30 วัน</button><button data-rng="90">3 เดือน</button></div>
+    <div id="charts"></div></div>
+  <div class="card"><h2>รูปแบบการนอนและกินนม</h2><p class="note">แต่ละแถวคือ 1 วัน ดูว่าลูกเริ่มนอนและกินเป็นเวลาหรือยัง</p>
+    <div id="pattern"></div>
+    <div class="xl" style="margin-inline-start:52px"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    <div class="lg"><span><i style="background:#5b6fe0"></i>นอน</span><span><i style="background:#ff5a4e"></i>กินนม</span><span><i style="background:#9a6a2f"></i>อึ</span></div></div>
+  <div class="card"><h2>สรุปรายวัน 14 วันล่าสุด</h2><div class="scroll"><table id="hist"></table></div>
   <p class="note">แตะวันที่เพื่อดูรายละเอียดของวันนั้น</p></div>
 </section>
 
@@ -150,7 +167,8 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
 <section id="v-grow" class="hide">
   <div class="card">
     <h2>น้ำหนัก ส่วนสูง รอบศีรษะ</h2>
-    <svg id="gchart" width="100%" height="160" role="img" aria-label="กราฟน้ำหนัก"></svg>
+    <div class="seg" id="gseg"><button data-gf="w" class="on">น้ำหนัก</button><button data-gf="l">ความยาว</button><button data-gf="h">รอบศีรษะ</button></div>
+    <svg id="gchart" width="100%" height="170" role="img" aria-label="กราฟการเติบโต"></svg>
     <button class="btn" id="addg" style="width:100%;margin-top:8px">+ เพิ่มการชั่ง/วัด</button>
     <ul class="list" id="glist"></ul>
   </div>
@@ -376,7 +394,40 @@ function rToday(){
   const nx=nextVac();
   $('#vacbanner').innerHTML=nx?`<div class="card" role="button" tabindex="0" id="vb"><h2 style="font-size:17px">วัคซีนนัดถัดไป · ${esc(nx.label)}</h2><div>${nx.items.map(v=>esc(v.n)).join('<br>')}</div><p class="note">${esc(thDate(nx.date))} · ${esc(nx.rel)} · ถ้าฉีดแล้ว แตะที่นี่เพื่อบันทึก</p></div>`:'';
 }
-function rHist(){
+let rng=7,gf='w';
+function lastKeys(n){const t=new Date(),a=[];for(let i=n-1;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i);a.push(dkey(d))}return a}
+function colChart(title,keys,vals,col,fmt,unit,ref){
+  const n=keys.length,today=dkey(new Date());
+  const full=vals.filter((v,i)=>keys[i]!==today),avg=full.length?full.reduce((a,b)=>a+b,0)/full.length:0;
+  const mx=Math.max(ref||0,...vals)*1.1||1;
+  const step=n<=7?1:n<=30?5:15;
+  return`<div class="ch"><h3>${title} <span>เฉลี่ย ${esc(fmt(avg))} ${unit}/วัน</span></h3><div class="cols">${vals.map((v,i)=>`<div class="${keys[i]===today?'part':''}" style="height:${v/mx*100}%;background:${col}" title="${esc(thDate(parseKey(keys[i]),{day:'numeric',month:'short'}))}: ${esc(fmt(v))} ${unit}"></div>`).join('')}${ref?`<span class="ref" style="bottom:${ref/mx*100}%"><em>เกณฑ์ ${ref}</em></span>`:''}</div><div class="xl">${keys.map((k,i)=>`<span>${(n-1-i)%step===0?parseKey(k).getDate():''}</span>`).join('')}</div></div>`;
+}
+function rCharts(){
+  const keys=lastKeys(rng),ss=keys.map(summarize);
+  const r1=v=>prof.unit==='oz'?Math.round(v*10)/10:Math.round(v),r0=v=>Math.round(v*10)/10;
+  const young=prof.bd&&(Date.now()-parseKey(prof.bd))>5*864e5;
+  $('#charts').innerHTML=
+    colChart('นมขวด',keys,ss.map(s=>s.milk),'#ff8a3d',r1,prof.unit)+
+    colChart('จำนวนมื้อนม',keys,ss.map(s=>s.feeds),'#ff5a4e',r0,'มื้อ')+
+    colChart('การนอน',keys,ss.map(s=>s.sleep/36e5),'#5b6fe0',r0,'ชม.')+
+    colChart('ฉี่',keys,ss.map(s=>s.pee),'#2aa8e0',r0,'ครั้ง',young?6:0)+
+    colChart('อึ',keys,ss.map(s=>s.poo),'#9a6a2f',r0,'ครั้ง')+
+    (ss.some(s=>s.pump)?colChart('ปั๊มนม',keys,ss.map(s=>s.pump),'#c75bd6',r1,prof.unit):'')+
+    '<p class="note">แท่งจางคือวันนี้ (ยังไม่ครบวัน ไม่นับในค่าเฉลี่ย) เส้นประของฉี่คือขั้นต่ำ 6 ครั้งต่อวันหลังอายุ 5 วัน</p>';
+  // pattern
+  const pk=lastKeys(rng===7?7:14).reverse();
+  const all=[];for(const k in days)for(const e of entries(k))all.push(e);
+  $('#pattern').innerHTML=pk.map(k=>{
+    const d0=parseKey(k).getTime(),d1=d0+864e5;let h='';
+    for(const e of all){
+      if(e.type==='sleep'){const a=Math.max(e.t,d0),b=Math.min(e.te||Date.now(),d1);if(b>a)h+=`<i style="left:${(a-d0)/864e5*100}%;width:${(b-a)/864e5*100}%;background:#5b6fe0"></i>`}
+      else if(e.t>=d0&&e.t<d1&&(e.type==='bottle'||e.type==='breast'||e.type==='poo'))h+=`<i style="left:${(e.t-d0)/864e5*100}%;width:3px;background:${e.type==='poo'?'#9a6a2f':'#ff5a4e'}"></i>`;
+    }
+    return`<div class="prow"><b>${esc(thDate(parseKey(k),{day:'numeric',month:'short'}))}</b><div class="pbar">${h}</div></div>`;
+  }).join('');
+}
+function rHist(){rCharts();
   const rows=[];const t=new Date();
   for(let i=0;i<14;i++){const d=new Date(t);d.setDate(t.getDate()-i);rows.push(dkey(d))}
   const ss=rows.map(k=>[k,summarize(k)]);
@@ -420,17 +471,17 @@ function nextVac(){
 function rGrow(){
   const g=Object.entries(growth).map(([id,v])=>({id,...v})).sort((a,b)=>a.d<b.d?1:-1);
   $('#glist').innerHTML=g.length?g.map(x=>`<li data-g="${esc(x.id)}" role="button" tabindex="0"><span class="d">${esc(thDate(parseKey(x.d)))}<small>${[x.w?x.w+' กก.':'',x.l?'ยาว '+x.l+' ซม.':'',x.h?'รอบศีรษะ '+x.h+' ซม.':''].filter(Boolean).map(esc).join(' · ')}</small></span></li>`).join(''):'<li class="empty">ยังไม่มีข้อมูล เพิ่มทุกครั้งที่ชั่งน้ำหนักหรือไปตรวจ</li>';
-  drawG(g.filter(x=>x.w).reverse());
+  drawG(g.filter(x=>x[gf]).reverse());
 }
 function drawG(pts){
   const el=$('#gchart'),W=el.clientWidth||300,H=160,P=28;
-  if(pts.length<2){el.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">กราฟน้ำหนักจะแสดงเมื่อมีอย่างน้อย 2 ครั้ง</text>`;return}
-  const xs=pts.map(p=>parseKey(p.d).getTime()),ys=pts.map(p=>+p.w);
+  if(pts.length<2){el.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">กราฟจะแสดงเมื่อมีข้อมูลอย่างน้อย 2 ครั้ง</text>`;return}
+  const xs=pts.map(p=>parseKey(p.d).getTime()),ys=pts.map(p=>+p[gf]),U=gf==='w'?' กก.':' ซม.';
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)*.95,y1=Math.max(...ys)*1.05;
   const X=x=>P+(x-x0)/(x1-x0||1)*(W-P*2),Y=y=>H-P+((y0-y)/(y1-y0||1))*(H-P*2);
   const d=pts.map((p,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join(' ');
   el.innerHTML=`<path d="${d}" fill="none" stroke="#2346c8" stroke-width="3"/>`+pts.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="4" fill="#ff5a4e"/>`).join('')+
-   `<text x="${X(xs.at(-1))}" y="${Y(ys.at(-1))-10}" text-anchor="end" font-size="13" fill="currentColor">${esc(ys.at(-1))} กก.</text><text x="${P}" y="${H-6}" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x0),{day:'numeric',month:'short'}))}</text><text x="${W-P}" y="${H-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x1),{day:'numeric',month:'short'}))}</text>`;
+   `<text x="2" y="${Y(Math.max(...ys))+4}" font-size="11" fill="currentColor" opacity=".6">${esc(Math.max(...ys))}</text><text x="2" y="${Y(Math.min(...ys))+4}" font-size="11" fill="currentColor" opacity=".6">${esc(Math.min(...ys))}</text><text x="${X(xs.at(-1))}" y="${Y(ys.at(-1))-10}" text-anchor="end" font-size="13" fill="currentColor">${esc(ys.at(-1)+U)}</text><text x="${P}" y="${H-6}" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x0),{day:'numeric',month:'short'}))}</text><text x="${W-P}" y="${H-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x1),{day:'numeric',month:'short'}))}</text>`;
 }
 const NAV=[['today','home','วันนี้'],['hist','hist','ย้อนหลัง'],['vac','vac','วัคซีน'],['grow','grow','การเติบโต'],['me','me','ข้อมูลลูก']];
 function rNav(){
@@ -557,6 +608,8 @@ $('#prev').onclick=()=>{const d=parseKey(cur);d.setDate(d.getDate()-1);cur=dkey(
 $('#next').onclick=()=>{const d=parseKey(cur);d.setDate(d.getDate()+1);const k=dkey(d);if(k<=dkey(new Date())){cur=k;ensureDay(cur);render()}};
 $('#s-epi').onclick=()=>{vtab='epi';rVac()};$('#s-opt').onclick=()=>{vtab='opt';rVac()};
 $('#addg').onclick=()=>editGrow(null);
+$('#rng').onclick=ev=>{const b=ev.target.closest('[data-rng]');if(!b)return;rng=+b.dataset.rng;$('#rng').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rCharts()};
+$('#gseg').onclick=ev=>{const b=ev.target.closest('[data-gf]');if(!b)return;gf=b.dataset.gf;$('#gseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rGrow()};
 $('#bnamebtn').onclick=()=>open(`<h3>ชื่อลูก</h3><label for="nn">ชื่อเล่น</label><input id="nn" value="${esc(prof.name||'')}" placeholder="พิมพ์ชื่อเล่นของลูก"><button class="btn" data-act="nsave" style="width:100%;margin-top:12px">บันทึกชื่อ</button>`);
 actions.nsave=()=>{prof={...prof,name:$('#nn').value.trim()};putMetaL('profile',prof);fillProf();close();render();toast('เปลี่ยนชื่อแล้ว')};
 function fillProf(){$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv}
