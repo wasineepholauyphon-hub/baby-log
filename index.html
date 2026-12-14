@@ -23,15 +23,15 @@ h1,h2,h3{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;line-h
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 64px}
+header{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 56px}
 .wrap{max-width:760px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.top h1{font-size:30px}
+.top h1{font-size:clamp(22px,6.5vw,30px);overflow-wrap:anywhere}
 .age{opacity:.9;font-size:15px}
 .daynav{display:flex;align-items:center;gap:6px;margin-top:10px}
 .daynav button{color:#fff;width:44px;height:44px;border-radius:12px;background:#ffffff22;font-size:20px}
 .daynav b{flex:1;text-align:center;font-weight:500}
-main{max-width:760px;margin:-52px auto 0;padding:0 12px 110px}
+main{position:relative;z-index:1;max-width:760px;margin:-44px auto 0;padding:0 12px 110px}
 .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stat{background:var(--brand2);border-radius:14px;padding:8px 10px}
@@ -65,7 +65,7 @@ header{position:relative;overflow:hidden}.deco{position:absolute;right:10px;top:
 .empty{color:var(--mute);text-align:center;padding:16px}
 h2{font-size:20px;margin-bottom:8px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;max-width:150px;padding:8px 2px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;min-height:56px}
+nav button{flex:1;max-width:150px;padding:8px 1px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;min-height:56px}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--brand);font-weight:600}
 :root[data-theme=dark] nav button.on{color:#9fb2ff}
@@ -179,6 +179,24 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
   </div>
 </section>
 
+<section id="v-mom" class="hide">
+  <div class="card"><h2>สุขภาพคุณแม่หลังคลอด</h2><div class="stats" id="mstats"></div><div id="mcheck"></div></div>
+  <div class="card"><h2>บันทึกของแม่</h2><div class="grid" id="mquick"></div></div>
+  <div class="card"><h2>รายการล่าสุด</h2><ul class="list" id="mlist"></ul></div>
+  <div class="card"><h2>อาการที่ต้องรีบไปโรงพยาบาล</h2>
+    <ul class="tips">
+      <li>เลือดออกมากจนชุ่มผ้าอนามัยภายใน 1 ชั่วโมง หรือมีลิ่มเลือดก้อนใหญ่</li>
+      <li>ไข้ 38°C ขึ้นไป หนาวสั่น น้ำคาวปลามีกลิ่นเหม็น</li>
+      <li>ปวดศีรษะรุนแรง ตาพร่า จุกแน่นใต้ลิ้นปี่ หรือความดัน 140/90 ขึ้นไป</li>
+      <li>เจ็บหน้าอก หายใจลำบาก น่องบวมแดงปวดข้างเดียว</li>
+      <li>แผลผ่าคลอดหรือแผลฝีเย็บบวมแดง มีหนอง หรือแยก</li>
+      <li>เต้านมแดง ร้อน เป็นก้อน ร่วมกับมีไข้</li>
+      <li>เศร้า สิ้นหวังติดต่อกันเกิน 2 สัปดาห์ หรือมีความคิดทำร้ายตัวเองหรือลูก</li>
+    </ul>
+    <p>ฉุกเฉิน โทร <b>1669</b> · สายด่วนสุขภาพจิต <b>1323</b> (24 ชม.)</p>
+    <p class="note">ข้อมูลทั่วไปเพื่อช่วยสังเกต ไม่ใช่คำวินิจฉัย หากไม่แน่ใจให้ปรึกษาแพทย์หรือพยาบาล</p></div>
+</section>
+
 <section id="v-me" class="hide">
   <div class="card">
     <h2>ข้อมูลลูก</h2>
@@ -251,6 +269,7 @@ const ic={
  hist:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
  vac:'<path d="M18 2l4 4M15 5l4 4M17 7 8 16l-4 1 1-4 9-9M5 19l-3 3"/>',
  grow:'<path d="M3 20l6-6 4 4 8-9M15 9h6v6"/>',
+ mom:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
 };
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic[k]+'</svg>';
@@ -305,9 +324,9 @@ const days={};            // key -> {d, e:{id:entry}}
 let prof={name:'',bd:'',sex:'ช',unit:'oz',hbv:false};
 let vacs={};              // id -> {date,place,note}
 let growth={};            // id -> {d,w,l,h}
-const LS='babylog1';
-const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({days,prof,vacs,growth}))}catch(e){toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาสำรองข้อมูล')}};
-try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){Object.assign(days,s.days||{});Object.assign(prof,s.prof||{});vacs=s.vacs||{};growth=s.growth||{}}}catch(e){}
+const LS='babylog1';let mom={e:{},appt:{}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({days,prof,vacs,growth,mom}))}catch(e){toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาสำรองข้อมูล')}};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){Object.assign(days,s.days||{});Object.assign(prof,s.prof||{});vacs=s.vacs||{};growth=s.growth||{};if(s.mom)mom={e:s.mom.e||{},appt:s.mom.appt||{}}}}catch(e){}
 
 async function putEntry(k,e){
   days[k]=days[k]||{d:k,e:{}};days[k].e[e.id]=e;render();
@@ -370,6 +389,7 @@ function render(){
   if(view==='hist')rHist();
   if(view==='vac')rVac();
   if(view==='grow')rGrow();
+  if(view==='mom')rMom();
   rNav();
 }
 function rToday(){
@@ -495,7 +515,7 @@ function drawG(pts){
   el.innerHTML=`<path d="${d}" fill="none" style="stroke:var(--brand)" stroke-width="3"/>`+pts.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="4" fill="#ff5a4e"/>`).join('')+
    `<text x="2" y="${Y(Math.max(...ys))+4}" font-size="11" fill="currentColor" opacity=".6">${esc(Math.max(...ys))}</text><text x="2" y="${Y(Math.min(...ys))+4}" font-size="11" fill="currentColor" opacity=".6">${esc(Math.min(...ys))}</text><text x="${X(xs.at(-1))}" y="${Y(ys.at(-1))-10}" text-anchor="end" font-size="13" fill="currentColor">${esc(ys.at(-1)+U)}</text><text x="${P}" y="${H-6}" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x0),{day:'numeric',month:'short'}))}</text><text x="${W-P}" y="${H-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x1),{day:'numeric',month:'short'}))}</text>`;
 }
-const NAV=[['today','home','วันนี้'],['hist','hist','ย้อนหลัง'],['vac','vac','วัคซีน'],['grow','grow','การเติบโต'],['me','me','ข้อมูลลูก']];
+const NAV=[['today','home','วันนี้'],['hist','hist','ย้อนหลัง'],['vac','vac','วัคซีน'],['grow','grow','เติบโต'],['mom','mom','คุณแม่'],['me','me','ข้อมูลลูก']];
 function rNav(){
   $('#nav').innerHTML=NAV.map(([k,i,n])=>`<button data-nav="${k}" class="${view===k?'on':''}" aria-current="${view===k}">${svg(i)}${n}</button>`).join('');
   for(const[k]of NAV)$('#v-'+k).classList.toggle('hide',view!==k);
@@ -624,6 +644,89 @@ $('#rng').onclick=ev=>{const b=ev.target.closest('[data-rng]');if(!b)return;rng=
 $('#gseg').onclick=ev=>{const b=ev.target.closest('[data-gf]');if(!b)return;gf=b.dataset.gf;$('#gseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rGrow()};
 $('#bnamebtn').onclick=()=>open(`<h3>ชื่อลูก</h3><label for="nn">ชื่อเล่น</label><input id="nn" value="${esc(prof.name||'')}" placeholder="พิมพ์ชื่อเล่นของลูก"><button class="btn" data-act="nsave" style="width:100%;margin-top:12px">บันทึกชื่อ</button>`);
 actions.nsave=()=>{prof={...prof,name:$('#nn').value.trim()};putMetaL('profile',prof);fillProf();close();render();toast('เปลี่ยนชื่อแล้ว')};
+/* ---------- mom ---------- */
+const MT={
+ mw:['⚖️','น้ำหนัก','#2346c8'],bp:['❤️','ความดัน','#e0443a'],mt:['🌡️','วัดไข้','#e07a3a'],lo:['🩸','น้ำคาวปลา','#b3261e'],
+ pn:['🩹','แผล/ปวด','#8a5a3c'],md:['😊','อารมณ์','#d63c78'],ms:['🛌','การนอนแม่','#5b6fe0'],mm:['💊','ยา/วิตามิน','#14955f'],
+ br:['🤱','เต้านม','#c75bd6'],mn:['📝','โน้ตแม่','#6b7390']
+};
+const MOODS=[['😄','ดีมาก'],['🙂','ดี'],['😐','เฉยๆ'],['😟','กังวล/เหนื่อย'],['😢','เศร้า']];
+const mEntries=()=>Object.values(mom.e).filter(e=>!e.del).sort((a,b)=>b.t-a.t);
+function mAdd(e){e.id=uid();e.t=Date.now();mom.e[e.id]=e;lsSave();close();rMom();toast('บันทึก'+MT[e.type][1]+'แล้ว');
+  const w=mWarn(e);if(w)setTimeout(()=>open(`<h3>${MT[e.type][0]} ${esc(MT[e.type][1])}</h3><div class="alert">${esc(w)}</div><p>ฉุกเฉิน 1669 · สุขภาพจิต 1323</p><button class="btn" style="width:100%" data-act="close">รับทราบ</button>`),300)}
+function mWarn(e){
+  if(e.type==='bp'&&(e.sys>=140||e.dia>=90))return'ความดันสูง 140/90 ขึ้นไป ควรวัดซ้ำหลังพัก 15 นาที ถ้ายังสูงหรือปวดหัว ตาพร่า ให้ไปโรงพยาบาล';
+  if(e.type==='mt'&&e.v>=38)return'มีไข้ 38°C ขึ้นไปหลังคลอด ควรไปพบแพทย์';
+  if(e.type==='lo'&&e.amt==='มาก (ชุ่มใน 1 ชม.)')return'เลือดออกมากจนชุ่มผ้าอนามัยภายใน 1 ชั่วโมง ให้ไปโรงพยาบาลทันที';
+  if(e.type==='md'&&e.q2)return'คำตอบ 2Q มีข้อที่ตอบว่า "มี" แปลว่าอาจมีภาวะซึมเศร้า ควรคุยกับแพทย์หรือพยาบาลเพื่อประเมินเพิ่ม หรือโทรปรึกษา 1323 ได้ตลอด 24 ชม.';
+  if(e.type==='br'&&/ก้อน|แดง/.test(e.what||''))return'เต้านมแดง ร้อน หรือเป็นก้อน อาจเป็นท่อน้ำนมอุดตันหรือเต้านมอักเสบ ให้ประคบอุ่นและให้ลูกดูดบ่อยๆ ถ้ามีไข้ร่วมด้วยควรพบแพทย์';
+  if(e.type==='pn'&&e.score>=7)return'ปวดมาก ควรปรึกษาแพทย์ โดยเฉพาะถ้าแผลบวมแดงหรือมีหนอง';
+  return'';
+}
+function mDetail(e){switch(e.type){
+ case'mw':return e.v+' กก.';case'bp':return e.sys+'/'+e.dia+(e.pulse?' ชีพจร '+e.pulse:'');case'mt':return e.v+' °C';
+ case'lo':return[e.amt,e.color,e.clot?'มีลิ่มเลือด':''].filter(Boolean).join(' · ');
+ case'pn':return[e.where,'ปวด '+e.score+'/10',e.sign].filter(Boolean).join(' · ');
+ case'md':return e.mood+(e.q2!==undefined?(e.q2?' · 2Q: มีข้อที่ตอบ "มี"':' · 2Q: ปกติ'):'');
+ case'ms':return e.h+' ชม.';case'mm':case'br':return e.what||'';default:return e.memo||'';}}
+function last(type){return mEntries().find(e=>e.type===type)}
+function rMom(){
+  const pp=prof.bd?Math.floor((Date.now()-parseKey(prof.bd))/864e5):null;
+  const w=last('mw'),bp=last('bp'),md=last('md'),sl=last('ms');
+  const st=[[pp!==null?pp+' วัน':'–','หลังคลอด'],[w?w.v+' กก.':'–','น้ำหนักล่าสุด'],[bp?bp.sys+'/'+bp.dia:'–','ความดันล่าสุด'],[md?md.mood.split(' ')[0]:'–','อารมณ์ล่าสุด'],[sl?sl.h+' ชม.':'–','นอนล่าสุด'],[mEntries().filter(e=>e.type==='mm'&&dkey(new Date(e.t))===dkey(new Date())).length+' ครั้ง','ยาวันนี้']];
+  $('#mstats').innerHTML=st.map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('');
+  // checkup
+  let ck='';
+  if(prof.bd){const due=parseKey(prof.bd);due.setDate(due.getDate()+42);const a=mom.appt.pp6;
+    ck=`<div class="vac" role="button" tabindex="0" data-mappt="pp6"><span class="d">ตรวจหลังคลอด 6 สัปดาห์<small>ตรวจแผล มดลูก ความดัน วางแผนคุมกำเนิด คัดกรองซึมเศร้า</small></span><span class="tag ${a?'done':(due<new Date()?'due':'later')}">${a?'ไปแล้ว '+esc(thDate(parseKey(a),{day:'numeric',month:'short'})):esc(thDate(due,{day:'numeric',month:'short',year:'2-digit'}))}</span></div>`}
+  else ck='<p class="note">ใส่วันเกิดลูกที่แท็บ "ข้อมูลลูก" เพื่อนับวันหลังคลอดและวันนัดตรวจ 6 สัปดาห์</p>';
+  $('#mcheck').innerHTML=ck;
+  $('#mquick').innerHTML=Object.entries(MT).map(([k,[em,n,c]])=>`<button class="q" data-mq="${k}" style="--qc:${c}"><span class="em" aria-hidden="true">${em}</span>${n}</button>`).join('');
+  const l=mEntries().slice(0,40);
+  $('#mlist').innerHTML=l.length?l.map(e=>`<li data-me="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(thDate(new Date(e.t),{day:'numeric',month:'short'}))}<br><small style="font-weight:400">${esc(hm(e.t))}</small></span><span class="dot" style="background:${MT[e.type][2]}"></span><span class="d">${MT[e.type][1]}${mWarn(e)?' ⚠':''}<small>${esc(mDetail(e))}${e.memo&&e.type!=='mn'?' · '+esc(e.memo):''}</small></span></li>`).join(''):'<li class="empty">ยังไม่มีบันทึก แตะปุ่มด้านบนเพื่อเริ่ม</li>';
+}
+const numForm=(id,lab,step,go)=>`<label for="${id}">${lab}</label><input id="${id}" type="number" inputmode="decimal" step="${step}">`;
+function mQuick(k){
+  const h=`<h3>${MT[k][0]} ${MT[k][1]}</h3>`,save=`<button class="btn" data-ms="${k}" style="width:100%;margin-top:12px">บันทึก</button>`;
+  const chips=(name,arr,multi)=>`<div class="chips" data-grp="${name}"${multi?' data-multi="1"':''}>${arr.map(x=>`<button class="chip" data-opt="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  const f={
+   mw:numForm('m1','น้ำหนัก (กก.)','0.1'),
+   bp:'<div class="row">'+'<div>'+numForm('m1','ตัวบน','1')+'</div><div>'+numForm('m2','ตัวล่าง','1')+'</div><div>'+numForm('m3','ชีพจร','1')+'</div></div>',
+   mt:numForm('m1','อุณหภูมิ (°C)','0.1'),
+   lo:'<label>ปริมาณ</label>'+chips('amt',['น้อย','ปานกลาง','มาก (ชุ่มใน 1 ชม.)'])+'<label>สี</label>'+chips('color',['แดงสด','แดงคล้ำ/น้ำตาล','ชมพู','เหลือง/ขาว'])+'<label class="sw" style="color:var(--ink)"><input type="checkbox" id="mclot" style="width:24px;min-height:24px"> มีลิ่มเลือด</label>',
+   pn:'<label>ตำแหน่ง</label>'+chips('where',['แผลผ่าคลอด','แผลฝีเย็บ','ปวดมดลูก','ปวดหลัง','ปวดหัว'])+'<label>ระดับปวด 0–10</label>'+chips('score',['0','1','2','3','4','5','6','7','8','9','10'])+'<label>ลักษณะแผล</label>'+chips('sign',['แห้งดี','บวมแดง','มีน้ำซึม/หนอง','แผลแยก'],1),
+   md:'<label>วันนี้รู้สึกอย่างไร</label>'+chips('mood',MOODS.map(m=>m[0]+' '+m[1]))+'<p class="note" style="margin:10px 0 4px">แบบคัดกรองซึมเศร้า 2 คำถาม (2Q) ใน 2 สัปดาห์ที่ผ่านมา รวมวันนี้</p><label>1. รู้สึกหดหู่ เศร้า หรือท้อแท้สิ้นหวังไหม</label>'+chips('q1',['ไม่มี','มี'])+'<label>2. รู้สึกเบื่อ ทำอะไรก็ไม่เพลิดเพลินไหม</label>'+chips('q2',['ไม่มี','มี']),
+   ms:'<label>คืนที่ผ่านมานอนได้รวม</label>'+chips('h',['2','3','4','5','6','7','8']),
+   mm:chips('what',['ธาตุเหล็ก','แคลเซียม','ไอโอดีน/โฟลิก','วิตามินรวม','ยาแก้ปวด','ยาปฏิชีวนะ','ยาขับน้ำคาวปลา'],1)+'<label for="m1">อื่นๆ</label><input id="m1">',
+   br:chips('what',['คัดตึง','เจ็บหัวนม','หัวนมแตก','น้ำนมน้อย','น้ำนมมาก','แดงร้อน','เป็นก้อน'],1),
+   mn:'<textarea id="m1"></textarea>'
+  }[k];
+  open(h+f+(k==='mn'?'':'<label for="mmemo">หมายเหตุ</label><input id="mmemo">')+save);
+}
+function grp(n){return[...panel.querySelectorAll(`[data-grp="${n}"] .on`)].map(b=>b.dataset.opt)}
+panel.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.opt){const g=b.parentElement;if(!g.dataset.multi)g.querySelectorAll('.chip').forEach(x=>x!==b&&x.classList.remove('on'));b.classList.toggle('on')}
+  const k=b.dataset.ms;if(!k)return;
+  const v=id=>parseFloat(($('#'+id)||{}).value),memo=($('#mmemo')||{value:''}).value.trim(),e={type:k,memo};
+  if(k==='mw'||k==='mt'){e.v=v('m1');if(!(e.v>0))return}
+  if(k==='bp'){e.sys=v('m1');e.dia=v('m2');e.pulse=v('m3')||'';if(!(e.sys>0&&e.dia>0))return}
+  if(k==='lo'){e.amt=grp('amt')[0]||'';e.color=grp('color')[0]||'';e.clot=$('#mclot').checked;if(!e.amt&&!e.color)return}
+  if(k==='pn'){e.where=grp('where')[0]||'';e.score=+(grp('score')[0]||0);e.sign=grp('sign').join(', ')}
+  if(k==='md'){e.mood=grp('mood')[0]||'';const q=[grp('q1')[0],grp('q2')[0]];if(q[0]||q[1])e.q2=q.includes('มี');if(!e.mood&&e.q2===undefined)return;if(!e.mood)e.mood='–'}
+  if(k==='ms'){e.h=+(grp('h')[0]||0);if(!e.h)return}
+  if(k==='mm'||k==='br'){e.what=[...grp('what'),(k==='mm'?$('#m1').value.trim():'')].filter(Boolean).join(', ');if(!e.what)return}
+  if(k==='mn'){e.memo=$('#m1').value.trim();if(!e.memo)return}
+  mAdd(e);
+});
+actions.mdel=id=>{if(mom.e[id]){mom.e[id]={...mom.e[id],del:true};lsSave()}close();rMom()};
+actions.appt=()=>{const d=$('#ad').value;if(d)mom.appt.pp6=d;else delete mom.appt.pp6;lsSave();close();rMom()};
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-mq],[data-me],[data-mappt]');if(!t||panel.contains(t))return;
+  if(t.dataset.mq)mQuick(t.dataset.mq);
+  else if(t.dataset.me){const e=mom.e[t.dataset.me];if(e)open(`<h3>${MT[e.type][0]} ${MT[e.type][1]}</h3><p>${esc(thDate(new Date(e.t)))} ${esc(hm(e.t))}</p><p>${esc(mDetail(e))}${e.memo&&e.type!=='mn'?'<br>'+esc(e.memo):''}</p><div class="row"><button class="btn alt" data-act="close">ปิด</button><button class="btn del" data-act="mdel" data-id="${esc(e.id)}">ลบ</button></div>`)}
+  else if(t.dataset.mappt)open(`<h3>ตรวจหลังคลอด 6 สัปดาห์</h3><label for="ad">วันที่ไปตรวจ (เว้นว่างถ้ายังไม่ได้ไป)</label><input id="ad" type="date" value="${esc(mom.appt.pp6||'')}"><button class="btn" data-act="appt" style="width:100%;margin-top:12px">บันทึก</button>`);
+});
 const THEMES=[['ฟ้า','#2346c8'],['ชมพู','#d63c78'],['ม่วง','#7445d1'],['มิ้นต์','#0f8f7c'],['ส้มพีช','#e0662e'],['แดงเชอร์รี่','#c42b3b'],['ครามเข้ม','#1d4e89'],['น้ำตาลโกโก้','#8a5a3c']];
 const AVS=['👶','🍼','🧸','🐣','🐥','🐰','🐻','🐼','🐨','🦁','🐯','🐶','🐱','🦊','🐳','🦄','🌈','⭐','🌙','☀️','🌸','🌼','🍓','🍑','🎀','🚀','🦕','💙','💗','🤍'];
 const DECO={'👶':'🍼⭐','🧸':'⭐🌙','🐣':'🌼🐥','🐰':'🥕🌸','🐻':'🍯⭐','🐳':'🫧🌊','🦄':'🌈✨','🌈':'☁️✨','🚀':'⭐🌙','🦕':'🌿⭐','🌸':'🌸🌼','🍓':'🍓💗'};
@@ -652,6 +755,7 @@ $('#csv').onclick=async()=>{
   for(const k of Object.keys(all).sort()){days[k]=days[k]||all[k];for(const e of Object.values(all[k].e||{}).filter(e=>!e.del).sort((a,b)=>a.t-b.t))rows.push([k,hm(e.t),TYPES[e.type].n,detail(e),e.memo||''])}
   for(const v of [...EPI,...OPT])if(vacs[v.id])rows.push([vacs[v.id].date,'','วัคซีน',v.n,[vacs[v.id].place,vacs[v.id].note].filter(Boolean).join(' ')]);
   for(const g of Object.values(growth))rows.push([g.d,'','ชั่ง/วัด',[g.w&&g.w+' กก.',g.l&&g.l+' ซม.',g.h&&'ศีรษะ '+g.h+' ซม.'].filter(Boolean).join(' '),'']);
+  for(const e of Object.values(mom.e).filter(e=>!e.del).sort((a,b)=>a.t-b.t))rows.push([dkey(new Date(e.t)),hm(e.t),'แม่: '+MT[e.type][1],mDetail(e),e.type==='mn'?'':e.memo||'']);
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\n');
   saveFile('baby-log-'+dkey(new Date())+'.csv',csv,'text/csv');
 };
@@ -673,7 +777,7 @@ function bkText(){$('#bkinfo').textContent=bkAt?'สำรองล่าสุ�
   const old=!bkAt||Date.now()-bkAt>7*864e5;const n=Object.keys(days).length;
   $('#sync').textContent=n>3&&old?'ไม่ได้สำรองข้อมูลเกิน 7 วัน · ไปที่ "ข้อมูลลูก" เพื่อสำรอง':'ข้อมูลเก็บในเครื่องนี้ · ใช้งานได้แม้ไม่มีเน็ต'}
 $('#bk').onclick=async()=>{
-  const data=JSON.stringify({app:'babylog',v:1,at:Date.now(),days,prof,vacs,growth});
+  const data=JSON.stringify({app:'babylog',v:1,at:Date.now(),days,prof,vacs,growth,mom});
   const nm=(prof.name||'baby').replace(/[^\w฀-๿-]/g,'')+'-backup-'+dkey(new Date())+'.json';
   if(await saveFile(nm,data,'application/json')){bkAt=Date.now();try{localStorage.setItem('babylogbk',bkAt)}catch(e){}bkText();toast('สำรองข้อมูลแล้ว')}
 };
@@ -682,7 +786,7 @@ $('#rs').onchange=async ev=>{
   try{const s=JSON.parse(await f.text());if(s.app!=='babylog')throw 0;
     open(`<h3>กู้คืนข้อมูล</h3><p>ไฟล์สำรองวันที่ ${esc(thDate(new Date(s.at)))} มีข้อมูล ${Object.keys(s.days||{}).length} วัน จะรวมเข้ากับข้อมูลในเครื่องนี้ (รายการเดิมไม่หาย)</p><div class="row"><button class="btn alt" data-act="close">ยกเลิก</button><button class="btn" data-act="restore">กู้คืน</button></div>`);
     actions.restore=()=>{for(const k in s.days||{}){days[k]=days[k]||{d:k,e:{}};Object.assign(days[k].e,s.days[k].e||{})}
-      if(s.prof&&(!prof.bd||!prof.name))prof={...prof,...s.prof};Object.assign(vacs,s.vacs||{});Object.assign(growth,s.growth||{});
+      if(s.prof&&(!prof.bd||!prof.name))prof={...prof,...s.prof};Object.assign(vacs,s.vacs||{});Object.assign(growth,s.growth||{});if(s.mom){Object.assign(mom.e,s.mom.e||{});Object.assign(mom.appt,s.mom.appt||{})}
       lsSave();fillProf();close();render();toast('กู้คืนข้อมูลแล้ว')};
   }catch(e){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป')}
   ev.target.value='';
