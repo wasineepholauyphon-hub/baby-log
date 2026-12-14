@@ -274,7 +274,7 @@ const ic={
 };
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic[k]+'</svg>';
 const TYPES={
- breast:{n:'นมแม่',c:'#ff5a4e'},bottle:{n:'นมขวด',c:'#ff8a3d'},pump:{n:'ปั๊มนม',c:'#c75bd6'},
+ breast:{n:'เข้าเต้า',c:'#ff5a4e'},bottle:{n:'นมขวด',c:'#ff8a3d'},formula:{n:'นมชง',c:'#ff8a3d'},bmilk:{n:'นมแม่ใส่ขวด',c:'#e86aa0'},pump:{n:'ปั๊มนม',c:'#c75bd6'},
  pee:{n:'ฉี่',c:'#2aa8e0'},poo:{n:'อึ',c:'#9a6a2f'},sleep:{n:'นอน',c:'#5b6fe0'},
  temp:{n:'วัดไข้',c:'#e0443a'},med:{n:'ยา/วิตามิน',c:'#14955f'},bath:{n:'อาบน้ำ',c:'#36b5b0'},
  tummy:{n:'นอนคว่ำ',c:'#8a9a1f'},note:{n:'โน้ต',c:'#6b7390'}
@@ -340,6 +340,9 @@ let cur=dkey(new Date()),view='today',lastAdd=null,vtab='epi';
 const entries=k=>Object.values((days[k]||{}).e||{}).filter(e=>!e.del).sort((a,b)=>a.t-b.t);
 const toUnit=(amt,u)=>u===prof.unit?amt:(prof.unit==='oz'?amt/30:amt*30);
 const fmtAmt=v=>(prof.unit==='oz'?Math.round(v*10)/10:Math.round(v))+' '+prof.unit;
+const vk=e=>e.type==='bottle'?(e.kind==='นมผง'?'formula':e.kind==='นมแม่'?'bmilk':'bottle'):e.type;
+const lab=e=>TYPES[vk(e)].n,colr=e=>TYPES[vk(e)].c;
+function ongoingBF(){let o=null;for(const k in days)for(const e of entries(k))if(e.type==='breast'&&e.run&&(!o||e.t>o.t))o=e;return o}
 function ongoingSleep(){let o=null;for(const k in days)for(const e of entries(k))if(e.type==='sleep'&&!e.te&&(!o||e.t>o.t))o=e;return o}
 function ageText(at=new Date()){
   if(!prof.bd)return'ใส่วันเกิดที่แท็บ "ข้อมูลลูก"';
@@ -351,11 +354,11 @@ function ageText(at=new Date()){
   return'อายุ '+(m>=12?Math.floor(m/12)+' ปี ':'')+(m%12)+' เดือน '+d+' วัน';
 }
 function summarize(k){
-  const s={milk:0,feeds:0,pee:0,poo:0,sleep:0,pump:0};
+  const s={formula:0,bmilk:0,bf:0,bfmin:0,milk:0,feeds:0,pee:0,poo:0,sleep:0,pump:0};
   const st=parseKey(k).getTime(),en=st+864e5;
   for(const e of entries(k)){
-    if(e.type==='bottle'){s.milk+=toUnit(e.amt,e.u);s.feeds++}
-    if(e.type==='breast')s.feeds++;
+    if(e.type==='bottle'){const a=toUnit(e.amt,e.u);s.milk+=a;s.feeds++;if(e.kind==='นมผง')s.formula+=a;else s.bmilk+=a}
+    if(e.type==='breast'){s.feeds++;s.bf++;s.bfmin+=e.run?Math.round((Date.now()-e.t)/6e4):(+e.min||0)}
     if(e.type==='pump')s.pump+=toUnit(e.amt,e.u);
     if(e.type==='pee')s.pee++;
     if(e.type==='poo'){s.poo++;if(e.pee)s.pee++}
@@ -365,8 +368,8 @@ function summarize(k){
 }
 function detail(e){
   switch(e.type){
-    case'breast':return(e.side||'')+(e.min?' · '+e.min+' นาที':'');
-    case'bottle':return fmtAmt(toUnit(e.amt,e.u))+(e.kind?' · '+e.kind:'');
+    case'breast':return e.run?(e.side||'')+' · กำลังให้นม… '+dur(Date.now()-e.t):(e.side||'')+(e.min?' · '+e.min+' นาที':'');
+    case'bottle':return fmtAmt(toUnit(e.amt,e.u));
     case'pump':return fmtAmt(toUnit(e.amt,e.u));
     case'poo':return[e.color,e.tex,e.pee?'+ ฉี่':''].filter(Boolean).join(' · ');
     case'sleep':return e.te?hm(e.t)+'–'+hm(e.te)+' ('+dur(e.te-e.t)+')':'กำลังหลับ…';
@@ -394,12 +397,12 @@ function render(){
 }
 function rToday(){
   const s=summarize(cur),list=entries(cur);
-  const st=[[fmtAmt(s.milk),'นมขวดรวม'],[s.feeds+' มื้อ','กินนม'],[dur(s.sleep).replace(' น.',''),'นอนรวม'],[s.pee,'ฉี่ (ครั้ง)'],[s.poo,'อึ (ครั้ง)'],[s.pump?fmtAmt(s.pump):'–','ปั๊มได้']];
+  const st=[[fmtAmt(s.formula),'นมชงรวม'],[fmtAmt(s.bmilk),'นมแม่ใส่ขวดรวม'],[s.bf+' ครั้ง · '+s.bfmin+' น.','เข้าเต้า'],[dur(s.sleep).replace(' น.',''),'นอนรวม'],[s.pee+' · '+s.poo,'ฉี่ · อึ (ครั้ง)'],[s.pump?fmtAmt(s.pump):'–','ปั๊มได้']];
   $('#stats').innerHTML=st.map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('');
   // since last feed
   let lf=null;for(const k in days)for(const e of entries(k))if((e.type==='bottle'||e.type==='breast')&&(!lf||e.t>lf.t))lf=e;
   const sl=ongoingSleep();
-  let tx=lf?'กินนมล่าสุด <b>'+esc(dur(Date.now()-lf.t))+'</b> ที่แล้ว ('+esc(hm(lf.t))+(lf.type==='breast'&&lf.side?' · '+esc(lf.side):'')+')':'ยังไม่มีบันทึกการกินนม';
+  let tx=lf?'กินนมล่าสุด <b>'+esc(dur(Date.now()-lf.t))+'</b> ที่แล้ว ('+esc(lab(lf))+' '+esc(hm(lf.t))+(lf.type==='breast'&&lf.side?' · '+esc(lf.side):'')+') · วันนี้ '+s.feeds+' มื้อ':'ยังไม่มีบันทึกการกินนม';
   if(sl)tx+=' · กำลังหลับมา <b>'+esc(dur(Date.now()-sl.t))+'</b>';
   $('#since').innerHTML=tx;
   // timeline
@@ -407,20 +410,22 @@ function rToday(){
   $('#tl').innerHTML=list.map(e=>{
     const p=Math.max(0,(e.t-d0)/864e5*100);
     if(e.type==='sleep'){const w=Math.max(.5,((e.te||Date.now())-e.t)/864e5*100);return`<i class="s" style="left:${p}%;width:${Math.min(w,100-p)}%"></i>`}
-    return`<i style="left:${p}%;background:${TYPES[e.type].c}" title="${esc(TYPES[e.type].n)}"></i>`;
+    return`<i style="left:${p}%;background:${colr(e)}" title="${esc(lab(e))}"></i>`;
   }).join('');
   // quick
-  const EMO={bottle:'🍼',breast:'🤱',pump:'🥛',pee:'💧',poo:'💩',sleep:'😴',temp:'🌡️',med:'💊',bath:'🛁',tummy:'🐢',note:'📝'};
-  const q=['bottle','breast','pump','pee','poo','sleep','temp','med','bath','tummy','note'];
+  const EMO={formula:'🍼',bmilk:'🥛',breast:'🤱',pump:'🫗',pee:'💧',poo:'💩',sleep:'😴',temp:'🌡️',med:'💊',bath:'🛁',tummy:'🐢',note:'📝'};
+  const q=['formula','bmilk','breast','pump','pee','poo','sleep','temp','med','bath','tummy','note'];
   $('#quick').innerHTML=q.map(k=>{
+    const bf=ongoingBF();
+    if(k==='breast'&&bf)return`<button class="q on" data-q="breast" style="--qc:${TYPES.breast.c}">${prof.emo===false?svg('breast'):'<span class="em" aria-hidden="true">⏹️</span>'}หยุดให้นม<small>${esc(dur(Date.now()-bf.t))} · ${esc(bf.side||'')}</small></button>`;
     const on=k==='sleep'&&sl;
-    return`<button class="q${on?' on':''}" data-q="${k}" style="--qc:${TYPES[k].c}">${prof.emo===false?svg(k):'<span class="em" aria-hidden="true">'+(on?'🌞':EMO[k])+'</span>'}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
+    return`<button class="q${on?' on':''}" data-q="${k}" style="--qc:${TYPES[k].c}">${prof.emo===false?svg(ic[k]?k:(k==='pump'?'pump':'bottle')):'<span class="em" aria-hidden="true">'+(on?'🌞':EMO[k])+'</span>'}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
   }).join('');
   // list
   const lst=[...list].reverse();
   $('#list').innerHTML=lst.length?lst.map(e=>{
     const warn=(e.type==='poo'&&/⚠/.test(e.color||''))||(e.type==='temp'&&e.v>=37.5);
-    return`<li data-e="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(hm(e.t))}</span><span class="dot" style="background:${TYPES[e.type].c}"></span><span class="d">${TYPES[e.type].n}${warn?' ⚠':''}<small>${esc([detail(e),e.memo].filter(Boolean).join(' · '))}</small></span></li>`;
+    return`<li data-e="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(hm(e.t))}</span><span class="dot" style="background:${colr(e)}"></span><span class="d">${esc(lab(e))}${warn?' ⚠':''}<small>${esc([detail(e),e.memo].filter(Boolean).join(' · '))}</small></span></li>`;
   }).join(''):'<li class="empty">ยังไม่มีรายการ แตะปุ่มด้านบนเพื่อเริ่มบันทึก</li>';
   // vaccine banner
   const nx=nextVac();
@@ -440,7 +445,9 @@ function rCharts(){
   const r1=v=>prof.unit==='oz'?Math.round(v*10)/10:Math.round(v),r0=v=>Math.round(v*10)/10;
   const young=prof.bd&&(Date.now()-parseKey(prof.bd))>5*864e5;
   $('#charts').innerHTML=
-    colChart('นมขวด',keys,ss.map(s=>s.milk),'#ff8a3d',r1,prof.unit)+
+    colChart('นมชง',keys,ss.map(s=>s.formula),'#ff8a3d',r1,prof.unit)+
+    colChart('นมแม่ใส่ขวด',keys,ss.map(s=>s.bmilk),'#e86aa0',r1,prof.unit)+
+    colChart('เข้าเต้า',keys,ss.map(s=>s.bfmin),'#ff5a4e',r0,'นาที')+
     colChart('จำนวนมื้อนม',keys,ss.map(s=>s.feeds),'#ff5a4e',r0,'มื้อ')+
     colChart('การนอน',keys,ss.map(s=>s.sleep/36e5),'#5b6fe0',r0,'ชม.')+
     colChart('ฉี่',keys,ss.map(s=>s.pee),'#2aa8e0',r0,'ครั้ง',young?6:0)+
@@ -533,7 +540,7 @@ function newT(){return cur===dkey(new Date())?Date.now():parseKey(cur).getTime()
 function add(e){
   e.id=uid();e.t=e.t||newT();const k=dkey(new Date(e.t));
   putEntry(k,e);close();lastAdd={k,e};
-  toast('บันทึก'+TYPES[e.type].n+' '+hm(e.t));
+  toast('บันทึก'+lab(e)+' '+hm(e.t));
 }
 let tt;function toast(m){$('#tmsg').textContent=m;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),5000)}
 $('#tundo').onclick=()=>{if(lastAdd){putEntry(lastAdd.k,{...lastAdd.e,del:true});lastAdd=null}$('#toast').classList.remove('show')};
@@ -549,15 +556,18 @@ function quick(k){
     if(sl){const k2=dkey(new Date(sl.t));putEntry(k2,{...sl,te:Date.now()});toast('ตื่นแล้ว · หลับ '+dur(Date.now()-sl.t));return}
     return add({type:'sleep'});
   }
+  if(k==='formula'||k==='bmilk'){pref.kind=k==='formula'?'นมผง':'นมแม่';k='bottle'}
+  const qn=k==='bottle'?(pref.kind==='นมผง'?'นมชง':'นมแม่ใส่ขวด'):TYPES[k].n;
   if(k==='bottle'||k==='pump'){
-    const kinds=k==='bottle'?`<div class="chips">${['นมแม่','นมผง'].map(x=>`<button class="chip${pref.kind===x?' on':''}" data-kind="${x}">${x}</button>`).join('')}</div>`:'';
-    return open(`<h3>${TYPES[k].n} · แตะปริมาณ (${prof.unit})</h3>${kinds}<div class="chips">${amts().map(a=>`<button class="chip" data-amt="${a}" data-k="${k}">${a}</button>`).join('')}</div><label for="oamt">ปริมาณอื่น</label><div class="row" style="margin-top:0"><input id="oamt" type="number" inputmode="decimal" step="0.1"><button class="btn" data-amtgo="${k}">บันทึก</button></div>`);
+    const kinds=false?`<div class="chips">${['นมแม่','นมผง'].map(x=>`<button class="chip${pref.kind===x?' on':''}" data-kind="${x}">${x}</button>`).join('')}</div>`:'';
+    return open(`<h3>${qn} · แตะปริมาณ (${prof.unit})</h3>${kinds}<div class="chips">${amts().map(a=>`<button class="chip" data-amt="${a}" data-k="${k}">${a}</button>`).join('')}</div><label for="oamt">ปริมาณอื่น</label><div class="row" style="margin-top:0"><input id="oamt" type="number" inputmode="decimal" step="0.1"><button class="btn" data-amtgo="${k}">บันทึก</button></div>`);
   }
   if(k==='breast'){
+    const bf=ongoingBF();if(bf){const k2=dkey(new Date(bf.t)),m=Math.max(1,Math.round((Date.now()-bf.t)/6e4));putEntry(k2,{...bf,run:false,min:m,te:Date.now()});toast('ให้นม '+m+' นาที');return}
     const last=Object.keys(days).sort().reverse().flatMap(d=>entries(d).reverse()).find(e=>e.type==='breast');
     const sug=last&&last.side==='ซ้าย'?'ขวา':last&&last.side==='ขวา'?'ซ้าย':'ซ้าย';
     pref.side=sug;
-    return open(`<h3>นมแม่ · เลือกข้าง แล้วแตะนาที</h3><p class="note">${last?'ครั้งก่อนข้าง'+esc(last.side||'-')+' แนะนำเริ่มข้าง'+sug:''}</p><div class="chips">${['ซ้าย','ขวา','ทั้งสองข้าง'].map(x=>`<button class="chip${x===sug?' on':''}" data-side="${x}">${x}</button>`).join('')}</div><div class="chips">${[5,10,15,20,25,30,40].map(m=>`<button class="chip" data-bmin="${m}">${m} นาที</button>`).join('')}<button class="chip" data-bmin="0">ไม่จับเวลา</button></div>`);
+    return open(`<h3>เข้าเต้า · เลือกข้าง แล้วจับเวลาหรือแตะนาที</h3><button class="btn" data-bstart="1" style="width:100%;margin:4px 0 10px">⏱ เริ่มจับเวลาให้นม</button><p class="note">${last?'ครั้งก่อนข้าง'+esc(last.side||'-')+' แนะนำเริ่มข้าง'+sug:''}</p><div class="chips">${['ซ้าย','ขวา','ทั้งสองข้าง'].map(x=>`<button class="chip${x===sug?' on':''}" data-side="${x}">${x}</button>`).join('')}</div><div class="chips">${[5,10,15,20,25,30,40].map(m=>`<button class="chip" data-bmin="${m}">${m} นาที</button>`).join('')}<button class="chip" data-bmin="0">ไม่จับเวลา</button></div>`);
   }
   if(k==='poo')return open(`<h3>อึ · แตะสี</h3><div class="chips">${PTEX.map(x=>`<button class="chip" data-tex="${x}">${x}</button>`).join('')}</div><label class="sw" style="color:var(--ink)"><input type="checkbox" id="ppee" checked style="width:24px;min-height:24px"> มีฉี่ด้วย (นับฉี่ +1)</label><div class="chips">${POO.map(([n,c])=>`<button class="chip sw" data-pc="${n}"><i style="background:${c}"></i>${n}</button>`).join('')}</div><p class="note">อุจจาระสีซีด ขาว หรือสีขี้เถ้า ควรพาไปพบแพทย์โดยเร็ว</p>`);
   if(k==='temp')return open(`<h3>วัดไข้ (°C)</h3><div class="chips">${[36.5,36.8,37,37.2,37.5,38,38.5].map(v=>`<button class="chip" data-tv="${v}">${v}</button>`).join('')}</div><label for="otv">ค่าอื่น</label><div class="row" style="margin-top:0"><input id="otv" type="number" inputmode="decimal" step="0.1"><button class="btn" id="tvgo">บันทึก</button></div>`);
@@ -572,6 +582,7 @@ panel.addEventListener('click',ev=>{
   if(d.amt)addAmt(d.k,d.amt);
   if(d.amtgo)addAmt(d.amtgo,parseFloat($('#oamt').value));
   if(d.side){pref.side=d.side;panel.querySelectorAll('[data-side]').forEach(x=>x.classList.toggle('on',x===b))}
+  if(d.bstart)add({type:'breast',side:pref.side,run:true});
   if(d.bmin!==undefined)add({type:'breast',side:pref.side,min:+d.bmin||0});
   if(d.tex){b.classList.toggle('on');}
   if(d.pc){const tex=[...panel.querySelectorAll('[data-tex].on')].map(x=>x.dataset.tex).join(', ');add({type:'poo',color:d.pc,tex,pee:$('#ppee').checked})}
@@ -596,8 +607,8 @@ function editEntry(id){
   const ch=(name,arr,sel,multi)=>`<div class="chips" data-grp="${name}"${multi?' data-multi="1"':''}>${arr.map(x=>`<button class="chip${sel.includes(x)?' on':''}" data-opt="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   const split=v=>String(v||'').split(', ').filter(Boolean);
   const ex={
-    bottle:()=>'<label>ประเภท</label>'+ch('swap',['นมขวด','นมแม่ (เข้าเต้า)'],['นมขวด'])+'<label>ชนิดนมในขวด</label>'+ch('kind',['นมแม่','นมผง'],[e.kind]),
-    breast:()=>'<label>ประเภท</label>'+ch('swap',['นมแม่ (เข้าเต้า)','นมขวด'],['นมแม่ (เข้าเต้า)'])+`<label for="ebamt">ถ้าเปลี่ยนเป็นนมขวด ใส่ปริมาณ (${prof.unit})</label><input id="ebamt" type="number" inputmode="decimal" step="0.1">`+ch('bkind',['นมแม่','นมผง'],[pref.kind])+'<label>ข้าง</label>'+ch('side',['ซ้าย','ขวา','ทั้งสองข้าง'],[e.side])+`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
+    bottle:()=>'<label>ประเภท</label>'+ch('swap',['นมชง','นมแม่ใส่ขวด','เข้าเต้า'],[e.kind==='นมผง'?'นมชง':'นมแม่ใส่ขวด']),
+    breast:()=>'<label>ประเภท</label>'+ch('swap',['เข้าเต้า','นมชง','นมแม่ใส่ขวด'],['เข้าเต้า'])+`<label for="ebamt">ถ้าเปลี่ยนเป็นนมขวด ใส่ปริมาณ (${prof.unit})</label><input id="ebamt" type="number" inputmode="decimal" step="0.1">`+'<label>ข้าง</label>'+ch('side',['ซ้าย','ขวา','ทั้งสองข้าง'],[e.side])+`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
     poo:()=>'<label>ประเภท</label>'+ch('swap',['อึ','ฉี่'],['อึ'])+'<label>สี</label>'+ch('pc',POO.map(x=>x[0]),[e.color])+'<label>ลักษณะ</label>'+ch('tex',PTEX,split(e.tex),1)+`<label class="sw" style="color:var(--ink)"><input type="checkbox" id="epee" ${e.pee?'checked':''} style="width:24px;min-height:24px"> มีฉี่ด้วย</label>`,
     med:()=>`<label for="ewhat">ชื่อยาและขนาด</label><input id="ewhat" value="${esc(e.what||'')}">`,
     tummy:()=>`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
@@ -605,7 +616,7 @@ function editEntry(id){
   }[e.type];
   const xtra=ex?ex():'';
   const te=e.type==='sleep'?`<label for="ete">ตื่นเวลา</label><input id="ete" type="datetime-local" value="${e.te?toLocalInput(e.te):''}">`:'';
-  open(`<h3>${TYPES[e.type].n}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${xtra}${amt}${tv}<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}"><div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
+  open(`<h3>${esc(lab(e))}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${xtra}${amt}${tv}<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}"><div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
 }
 const actions={
   close,
@@ -617,13 +628,14 @@ const actions={
     if($('#etv'))e.v=parseFloat($('#etv').value)||e.v;
     if($('#ete')){const x=new Date($('#ete').value).getTime();e.te=x||null}
     const g=n=>grp(n);
-    if(e.type==='bottle'&&g('kind')[0])e.kind=g('kind')[0];
-    if(e.type==='breast'){if(g('side')[0])e.side=g('side')[0];e.min=+$('#emin').value||0}
+    if(e.type==='breast'){if(g('side')[0])e.side=g('side')[0];e.min=+$('#emin').value||0;if(e.min)e.run=false}
     if(e.type==='tummy')e.min=+$('#emin').value||0;
     if(e.type==='poo'){if(g('pc')[0])e.color=g('pc')[0];e.tex=g('tex').join(', ');e.pee=$('#epee').checked}
     if(e.type==='med')e.what=$('#ewhat').value.trim();
-    if(e.type==='bottle'&&g('swap')[0]==='นมแม่ (เข้าเต้า)'){e.type='breast';e.side=e.side||'ซ้าย';e.min=e.min||0}
-    else if(e.type==='breast'&&g('swap')[0]==='นมขวด'){e.type='bottle';e.amt=parseFloat($('#ebamt').value)||0;e.u=prof.unit;e.kind=g('bkind')[0]||'นมแม่'}
+    const sw=g('swap')[0];
+    if(e.type==='bottle'&&sw==='เข้าเต้า'){e.type='breast';e.side=e.side||'ซ้าย';e.min=e.min||0}
+    else if(e.type==='bottle'&&sw)e.kind=sw==='นมชง'?'นมผง':'นมแม่';
+    else if(e.type==='breast'&&sw&&sw!=='เข้าเต้า'){e.type='bottle';e.run=false;e.amt=parseFloat($('#ebamt').value)||0;e.u=prof.unit;e.kind=sw==='นมชง'?'นมผง':'นมแม่'}
     else if(e.type==='poo'&&g('swap')[0]==='ฉี่'){e.type='pee'}
     else if(e.type==='pee'&&g('swap')[0]==='อึ'){e.type='poo';e.pee=true;e.color='';e.tex=''}
     const nk=dkey(new Date(e.t));
@@ -783,13 +795,13 @@ $('#p-emo').onchange=ev=>setDeco({emo:ev.target.checked});
 $('#av').onclick=()=>{setView('me');setTimeout(()=>$('#emos').scrollIntoView({block:'center'}),50)};
 function fillProf(){applyDeco();$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv}
 $('#psave').onclick=()=>{prof={...prof,name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
-function daySummaryText(k){const s=summarize(k);return`${prof.name||'ลูก'} ${thDate(parseKey(k))}\nนมขวด ${fmtAmt(s.milk)} · กินนม ${s.feeds} มื้อ · ฉี่ ${s.pee} · อึ ${s.poo} · นอน ${dur(s.sleep)}`+(s.pump?` · ปั๊ม ${fmtAmt(s.pump)}`:'')+'\n'+entries(k).map(e=>hm(e.t)+' '+TYPES[e.type].n+' '+detail(e)+(e.memo?' ('+e.memo+')':'')).join('\n')}
+function daySummaryText(k){const s=summarize(k);return`${prof.name||'ลูก'} ${thDate(parseKey(k))}\nนมชง ${fmtAmt(s.formula)} · นมแม่ใส่ขวด ${fmtAmt(s.bmilk)} · เข้าเต้า ${s.bf} ครั้ง ${s.bfmin} นาที · รวม ${s.feeds} มื้อ · ฉี่ ${s.pee} · อึ ${s.poo} · นอน ${dur(s.sleep)}`+(s.pump?` · ปั๊ม ${fmtAmt(s.pump)}`:'')+'\n'+entries(k).map(e=>hm(e.t)+' '+lab(e)+' '+detail(e)+(e.memo?' ('+e.memo+')':'')).join('\n')}
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(daySummaryText(dkey(new Date())));toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
 $('#csv').onclick=async()=>{
   let all={...days};
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['วันที่','เวลา','ประเภท','รายละเอียด','หมายเหตุ']];
-  for(const k of Object.keys(all).sort()){days[k]=days[k]||all[k];for(const e of Object.values(all[k].e||{}).filter(e=>!e.del).sort((a,b)=>a.t-b.t))rows.push([k,hm(e.t),TYPES[e.type].n,detail(e),e.memo||''])}
+  for(const k of Object.keys(all).sort()){days[k]=days[k]||all[k];for(const e of Object.values(all[k].e||{}).filter(e=>!e.del).sort((a,b)=>a.t-b.t))rows.push([k,hm(e.t),lab(e),detail(e),e.memo||''])}
   for(const v of [...EPI,...OPT])if(vacs[v.id])rows.push([vacs[v.id].date,'','วัคซีน',v.n,[vacs[v.id].place,vacs[v.id].note].filter(Boolean).join(' ')]);
   for(const g of Object.values(growth))rows.push([g.d,'','ชั่ง/วัด',[g.w&&g.w+' กก.',g.l&&g.l+' ซม.',g.h&&'ศีรษะ '+g.h+' ซม.'].filter(Boolean).join(' '),'']);
   for(const e of Object.values(mom.e).filter(e=>!e.del).sort((a,b)=>a.t-b.t))rows.push([dkey(new Date(e.t)),hm(e.t),'แม่: '+MT[e.type][1],mDetail(e),e.type==='mn'?'':e.memo||'']);
