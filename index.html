@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2346c8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="บันทึกลูก">
+<title>สมุดบันทึกลูก</title>
+<meta name="description" content="สมุดบันทึกประจำวันลูกแรกเกิด บันทึกนม ฉี่ อึ การนอน วัคซีน และการเติบโต ข้อมูลเก็บในเครื่องของคุณเอง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ff,#0b1128);--card:light-dark(#fff,#151d3d);--ink:light-dark(#141a33,#eef1ff);--mute:light-dark(#5b6380,#a3abcc);--brand:#2346c8;--brand2:light-dark(#e3e9ff,#1f2a5a);--acc:#ff5a4e;--ok:#14955f;--warn:#d98a00;--line:light-dark(#dfe4f5,#27315e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 64px}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.top h1{font-size:30px}
+.age{opacity:.9;font-size:15px}
+.daynav{display:flex;align-items:center;gap:6px;margin-top:10px}
+.daynav button{color:#fff;width:44px;height:44px;border-radius:12px;background:#ffffff22;font-size:20px}
+.daynav b{flex:1;text-align:center;font-weight:500}
+main{max-width:760px;margin:-52px auto 0;padding:0 12px 110px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--brand2);border-radius:14px;padding:8px 10px}
+.stat b{display:block;font:600 24px/1.1 Mitr,sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.since{margin:10px 0 0;font-size:15px}
+.since b{color:var(--acc)}
+.tl{position:relative;height:38px;margin-top:12px;border-radius:10px;background:var(--brand2);overflow:hidden}
+.tl i{position:absolute;top:0;bottom:0;width:3px;border-radius:2px}
+.tl .s{background:#7b8ce8aa;width:auto}
+.tlh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.q{min-height:76px;border-radius:16px;background:var(--brand2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:500;font-size:15px;padding:6px}
+.q svg{width:28px;height:28px}
+.q:active{transform:scale(.96)}
+.q.on{background:var(--acc);color:#fff}
+.q small{font-size:12px;font-weight:400}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.list .t{font:500 15px Mitr,sans-serif;width:52px;flex:none}
+.list .d{flex:1}
+.list .d small{display:block;color:var(--mute);font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.empty{color:var(--mute);text-align:center;padding:16px}
+h2{font-size:20px;margin-bottom:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:150px;padding:8px 2px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;min-height:56px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--brand);font-weight:600}
+:root[data-theme=dark] nav button.on{color:#9fb2ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:#9fb2ff}}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.panel h3{font-size:22px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{min-height:48px;min-width:56px;padding:0 14px;border-radius:14px;background:var(--brand2);font-weight:500}
+.chip.on{background:var(--brand);color:#fff}
+.sw{display:flex;align-items:center;gap:8px}
+.sw i{width:20px;height:20px;border-radius:50%;border:1px solid #0003}
+label{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+input,select,textarea{width:100%;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+textarea{min-height:70px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row>*{flex:1}
+.btn{min-height:50px;border-radius:14px;background:var(--brand);color:#fff;font-weight:600}
+.btn.alt{background:var(--brand2);color:var(--ink)}
+.btn.del{background:none;color:var(--acc);border:1px solid var(--acc)}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#141a33;color:#fff;padding:10px 14px;border-radius:14px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}
+.toast.show{display:flex}
+.toast button{color:#9fb2ff;font-weight:600;min-height:40px}
+.alert{background:#ff5a4e1f;border-left:4px solid var(--acc);padding:8px 12px;border-radius:10px;margin:8px 0;font-size:15px}
+.vac{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.vac .d{flex:1}
+.vac small{display:block;color:var(--mute);font-size:13px}
+.tag{font-size:12px;padding:3px 8px;border-radius:99px;white-space:nowrap;font-weight:600}
+.tag.done{background:#14955f22;color:var(--ok)}.tag.due{background:#ff5a4e22;color:var(--acc)}.tag.soon{background:#d98a0022;color:var(--warn)}.tag.later{background:var(--brand2);color:var(--mute)}
+.agehd{font:500 16px Mitr,sans-serif;margin:14px 0 2px;color:var(--brand)}
+:root[data-theme=dark] .agehd{color:#9fb2ff}
+.seg{display:flex;background:var(--brand2);border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
+.seg button{flex:1;min-height:44px;border-radius:10px;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}
+th{font-weight:500;color:var(--mute);font-size:13px}
+.bar{height:8px;background:var(--brand);border-radius:4px}
+.note{font-size:13px;color:var(--mute)}
+.status{font-size:13px;opacity:.85;margin-top:4px}
+a{color:inherit}
+.hide{display:none!important}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+ul.tips{padding-inline-start:20px;margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div><button id="bnamebtn" aria-label="แก้ชื่อลูก" style="color:#fff;text-align:start;padding:0;display:flex;align-items:center;gap:8px"><h1 id="bname">ลูกน้อย</h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="age" id="bage">ใส่วันเกิดที่แท็บ "ข้อมูลลูก"</div></div></div>
+  <div class="daynav" id="daynav"><button id="prev" aria-label="วันก่อน">‹</button><b id="dlabel">วันนี้</b><button id="next" aria-label="วันถัดไป">›</button></div>
+  <div class="status" id="sync"></div>
+</div></header>
+
+<main>
+<section id="v-today">
+  <div class="card">
+    <div class="stats" id="stats"></div>
+    <p class="since" id="since"></p>
+    <div class="tl" id="tl"></div>
+    <div class="tlh"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  </div>
+  <div id="vacbanner"></div>
+  <div class="card">
+    <h2>บันทึกด่วน</h2>
+    <div class="grid" id="quick"></div>
+    <p class="note">แตะ "ฉี่" บันทึกทันที ปุ่มอื่นแตะแล้วเลือกอีกครั้งเดียว เวลาใส่ให้อัตโนมัติ แก้ได้โดยแตะรายการด้านล่าง</p>
+  </div>
+  <div class="card"><h2>รายการของวัน</h2><ul class="list" id="list"></ul></div>
+</section>
+
+<section id="v-hist" class="hide">
+  <div class="card"><h2>สรุป 14 วันล่าสุด</h2><div class="scroll"><table id="hist"></table></div>
+  <p class="note">แตะวันที่เพื่อดูรายละเอียดของวันนั้น</p></div>
+</section>
+
+<section id="v-vac" class="hide">
+  <div class="card">
+    <h2>ตารางวัคซีน</h2>
+    <div class="seg"><button id="s-epi" class="on">วัคซีนพื้นฐาน (ฟรี)</button><button id="s-opt">วัคซีนเสริม</button></div>
+    <div id="vlist"></div>
+    <p class="note">อ้างอิงตารางวัคซีนปี 2569 ของกระทรวงสาธารณสุขและสมาคมโรคติดเชื้อในเด็กแห่งประเทศไทย และประกาศ สปสช. เรื่องวัคซีน PCV ฟรี ตารางปี 2570 อาจปรับ ให้ยึดสมุดสีชมพูและคำแนะนำของแพทย์เป็นหลัก</p>
+  </div>
+</section>
+
+<section id="v-grow" class="hide">
+  <div class="card">
+    <h2>น้ำหนัก ส่วนสูง รอบศีรษะ</h2>
+    <svg id="gchart" width="100%" height="160" role="img" aria-label="กราฟน้ำหนัก"></svg>
+    <button class="btn" id="addg" style="width:100%;margin-top:8px">+ เพิ่มการชั่ง/วัด</button>
+    <ul class="list" id="glist"></ul>
+  </div>
+</section>
+
+<section id="v-me" class="hide">
+  <div class="card">
+    <h2>ข้อมูลลูก</h2>
+    <label for="p-name">ชื่อลูก (เปลี่ยนได้ตลอด)</label><input id="p-name" placeholder="พิมพ์ชื่อเล่นของลูก">
+    <label for="p-bd">วันเกิด</label><input id="p-bd" type="date">
+    <label for="p-sex">เพศ</label><select id="p-sex"><option value="ช">ชาย</option><option value="ญ">หญิง</option></select>
+    <label for="p-unit">หน่วยนม</label><select id="p-unit"><option value="oz">ออนซ์ (oz)</option><option value="ml">มิลลิลิตร (ml)</option></select>
+    <label class="sw" style="margin-top:12px;color:var(--ink)"><input id="p-hbv" type="checkbox" style="width:24px;min-height:24px"> แม่เป็นพาหะไวรัสตับอักเสบบี (ลูกต้องได้ HB2 ตอน 1 เดือน)</label>
+    <button class="btn" id="psave" style="width:100%;margin-top:12px">บันทึกข้อมูลลูก</button>
+  </div>
+  <div class="card">
+    <h2>สำรองและย้ายข้อมูล</h2>
+    <p class="note">ข้อมูลทั้งหมดเก็บอยู่ในโทรศัพท์เครื่องนี้เท่านั้น ไม่ส่งไปที่ใคร แนะนำให้กด "สำรองข้อมูล" ทุกสัปดาห์ แล้วเก็บไฟล์ไว้ใน Google Drive/iCloud/LINE Keep ถ้าเปลี่ยนเครื่องหรือข้อมูลหาย ใช้ "กู้คืนข้อมูล" จากไฟล์นั้น</p>
+    <p class="note" id="bkinfo"></p>
+    <div class="row"><button class="btn" id="bk">สำรองข้อมูล</button><label class="btn alt" for="rs" style="display:flex;align-items:center;justify-content:center;margin:0;color:var(--ink)">กู้คืนข้อมูล</label><input id="rs" type="file" accept=".json,application/json" class="hide"></div>
+    <div class="row"><button class="btn alt" id="csv">ดาวน์โหลด CSV (Excel)</button><button class="btn alt" id="copy">คัดลอกสรุปวันนี้</button></div>
+    <p class="note" id="persist"></p>
+  </div>
+  <div class="card">
+    <h2>เมื่อไหร่ควรพาไปหาหมอ</h2>
+    <ul class="tips">
+      <li>ไข้ 38°C ขึ้นไป ในเด็กอายุต่ำกว่า 3 เดือน</li>
+      <li>อุจจาระสีซีด ขาว หรือสีขี้เถ้า (อาจเป็นท่อน้ำดีตีบตัน) หรือมีเลือดปน</li>
+      <li>ฉี่น้อยกว่า 6 ครั้งต่อวัน หลังอายุ 5 วัน หรือปากแห้ง ซึม</li>
+      <li>ตัวเหลืองลามถึงแขนขา หรือเหลืองนานเกิน 2 สัปดาห์</li>
+      <li>ไม่ยอมดูดนม อาเจียนพุ่ง หายใจเร็ว หอบ ตัวเขียว</li>
+      <li>สะดือแดง บวม มีหนอง หรือกลิ่นเหม็น</li>
+    </ul>
+    <p>ฉุกเฉิน โทร <b>1669</b> &nbsp;·&nbsp; ปรึกษาสุขภาพ สายด่วน สปสช. <b>1330</b></p>
+    <p class="note">ข้อมูลทั่วไปเพื่อช่วยสังเกต ไม่ใช่คำวินิจฉัย หากไม่แน่ใจให้ปรึกษาแพทย์</p>
+  </div>
+</section>
+</main>
+
+<nav id="nav"></nav>
+<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">เลิกทำ</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const hm=t=>{const d=new Date(t);return d.getHours()+':'+pad(d.getMinutes())};
+const thDate=(d,o={day:'numeric',month:'short',year:'numeric'})=>d.toLocaleDateString('th-TH',o);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dur=ms=>{const m=Math.round(ms/60000);return m<60?m+' นาที':Math.floor(m/60)+' ชม. '+(m%60)+' น.'};
+
+const ic={
+ breast:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>',
+ bottle:'<path d="M9 3h6M10 3v3l-2 3v11a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9l-2-3V3"/><path d="M8 13h8"/>',
+ pump:'<path d="M4 10h8a4 4 0 0 1 4 4v6H8v-6"/><path d="M16 14h4M12 4v6"/>',
+ pee:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+ poo:'<path d="M6 19h12a3 3 0 0 0 0-6 3 3 0 0 0-3-4 3 3 0 0 0-6 0 3 3 0 0 0-3 4 3 3 0 0 0 0 6z"/>',
+ sleep:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+ temp:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/>',
+ med:'<rect x="4" y="9" width="16" height="6" rx="3"/><path d="M12 9v6"/>',
+ bath:'<path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0"/>',
+ tummy:'<circle cx="7" cy="9" r="2.5"/><path d="M4 16h16M10 13h9"/>',
+ note:'<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/>',
+ home:'<path d="M3 11l9-7 9 7v9H3z"/>',
+ hist:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ vac:'<path d="M18 2l4 4M15 5l4 4M17 7 8 16l-4 1 1-4 9-9M5 19l-3 3"/>',
+ grow:'<path d="M3 20l6-6 4 4 8-9M15 9h6v6"/>',
+ me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic[k]+'</svg>';
+const TYPES={
+ breast:{n:'นมแม่',c:'#ff5a4e'},bottle:{n:'นมขวด',c:'#ff8a3d'},pump:{n:'ปั๊มนม',c:'#c75bd6'},
+ pee:{n:'ฉี่',c:'#2aa8e0'},poo:{n:'อึ',c:'#9a6a2f'},sleep:{n:'นอน',c:'#5b6fe0'},
+ temp:{n:'วัดไข้',c:'#e0443a'},med:{n:'ยา/วิตามิน',c:'#14955f'},bath:{n:'อาบน้ำ',c:'#36b5b0'},
+ tummy:{n:'นอนคว่ำ',c:'#8a9a1f'},note:{n:'โน้ต',c:'#6b7390'}
+};
+const POO=[['เหลืองทอง','#e9b630'],['เหลืองเขียว','#a8a83a'],['เขียว','#4f8a3a'],['น้ำตาล','#8a5a2b'],['ดำ/ขี้เทา','#2b2620'],['ซีด/ขาว ⚠','#ece6d6'],['มีเลือด ⚠','#b3261e']];
+const PTEX=['เหลว','นิ่ม','เป็นเม็ด/แข็ง','มีมูก'];
+
+/* vaccines: m = age in months */
+const EPI=[
+ {id:'hb1',m:0,n:'ตับอักเสบบี เข็ม 1 (HB1)',x:'ภายใน 24 ชม. หลังคลอด'},
+ {id:'bcg',m:0,n:'วัณโรค (BCG)',x:'ก่อนออกจากโรงพยาบาล'},
+ {id:'hb2',m:1,n:'ตับอักเสบบี เข็ม 2 (HB2)',x:'เฉพาะแม่เป็นพาหะไวรัสตับอักเสบบี',cond:'hbv'},
+ {id:'dtp1',m:2,n:'คอตีบ-บาดทะยัก-ไอกรน-ตับอักเสบบี-ฮิบ เข็ม 1 (DTP-HB-Hib1)'},
+ {id:'ipv1',m:2,n:'โปลิโอชนิดฉีด เข็ม 1 (IPV1)'},
+ {id:'rota1',m:2,n:'โรต้า ครั้งที่ 1 (หยอดปาก)'},
+ {id:'pcv1',m:2,n:'นิวโมคอคคัส เข็ม 1 (PCV1)',x:'เพิ่มเป็นสิทธิฟรีตั้งแต่ปี 2569'},
+ {id:'dtp2',m:4,n:'DTP-HB-Hib เข็ม 2'},{id:'ipv2',m:4,n:'โปลิโอชนิดฉีด เข็ม 2 (IPV2)'},
+ {id:'rota2',m:4,n:'โรต้า ครั้งที่ 2'},{id:'pcv2',m:4,n:'นิวโมคอคคัส เข็ม 2 (PCV2)'},
+ {id:'dtp3',m:6,n:'DTP-HB-Hib เข็ม 3'},{id:'opv1',m:6,n:'โปลิโอชนิดหยอด (OPV)'},
+ {id:'rota3',m:6,n:'โรต้า ครั้งที่ 3',x:'เฉพาะยี่ห้อที่ต้องให้ 3 ครั้ง ถามเจ้าหน้าที่'},
+ {id:'mmr1',m:9,n:'หัด-คางทูม-หัดเยอรมัน เข็ม 1 (MMR1)'},
+ {id:'laje1',m:12,n:'ไข้สมองอักเสบเจอี เชื้อเป็น เข็ม 1 (LAJE1)'},
+ {id:'pcv3',m:12,n:'นิวโมคอคคัส เข็มกระตุ้น (PCV3)'},
+ {id:'dtp4',m:18,n:'คอตีบ-บาดทะยัก-ไอกรน กระตุ้นครั้งที่ 1 (DTP4)'},
+ {id:'opv2',m:18,n:'โปลิโอชนิดหยอด กระตุ้นครั้งที่ 1'},
+ {id:'mmr2',m:18,n:'หัด-คางทูม-หัดเยอรมัน เข็ม 2 (MMR2)'},
+ {id:'laje2',m:30,n:'ไข้สมองอักเสบเจอี เชื้อเป็น เข็ม 2 (LAJE2)'},
+ {id:'dtp5',m:48,n:'คอตีบ-บาดทะยัก-ไอกรน กระตุ้นครั้งที่ 2 (DTP5)'},
+ {id:'opv3',m:48,n:'โปลิโอชนิดหยอด กระตุ้นครั้งที่ 2'}
+];
+const OPT=[
+ {id:'rsv',m:0,n:'ป้องกันไวรัส RSV',x:'มีทั้งยาภูมิคุ้มกันสำเร็จรูปให้ลูก และวัคซีนให้แม่ตอนตั้งครรภ์ ปรึกษาแพทย์'},
+ {id:'pcv6',m:6,n:'นิวโมคอคคัส เข็มเสริมตอน 6 เดือน',x:'สูตร 3+1 ของโรงพยาบาลเอกชน'},
+ {id:'flu1',m:6,n:'ไข้หวัดใหญ่ เข็มแรก',x:'เด็ก 6 เดือน–2 ปี มักฉีดฟรีช่วงรณรงค์ ตรวจสอบกับสถานพยาบาล'},
+ {id:'flu2',m:7,n:'ไข้หวัดใหญ่ เข็ม 2',x:'ปีแรกต้อง 2 เข็มห่าง 1 เดือน จากนั้นปีละครั้ง'},
+ {id:'ev1',m:6,n:'มือเท้าปาก EV71 เข็ม 1'},{id:'ev2',m:7,n:'มือเท้าปาก EV71 เข็ม 2',x:'ห่างเข็มแรก 1 เดือน'},
+ {id:'var1',m:12,n:'อีสุกอีใส เข็ม 1',x:'12–15 เดือน หรือใช้ MMRV แทน'},
+ {id:'hepa1',m:12,n:'ตับอักเสบเอ เข็ม 1'},
+ {id:'hepa2',m:18,n:'ตับอักเสบเอ เข็ม 2',x:'ห่างเข็มแรก 6–12 เดือน'},
+ {id:'var2',m:18,n:'อีสุกอีใส เข็ม 2',x:'ช่วง 18 เดือน–4 ปี'},
+ {id:'dengue',m:48,n:'ไข้เลือดออก',x:'ตั้งแต่ 4 ปี 2 เข็มห่าง 3 เดือน แพทย์ประเมินก่อน'}
+];
+
+/* ---------- store: db with localStorage fallback ---------- */
+let db=null,live=false;let bkAt=0;try{bkAt=+localStorage.getItem('babylogbk')||0}catch(e){}
+const days={};            // key -> {d, e:{id:entry}}
+let prof={name:'',bd:'',sex:'ช',unit:'oz',hbv:false};
+let vacs={};              // id -> {date,place,note}
+let growth={};            // id -> {d,w,l,h}
+const LS='babylog1';
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({days,prof,vacs,growth}))}catch(e){toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาสำรองข้อมูล')}};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){Object.assign(days,s.days||{});Object.assign(prof,s.prof||{});vacs=s.vacs||{};growth=s.growth||{}}}catch(e){}
+
+async function putEntry(k,e){
+  days[k]=days[k]||{d:k,e:{}};days[k].e[e.id]=e;render();
+  lsSave();
+}
+function putMetaL(){lsSave()}
+function fail(e){$('#sync').textContent=e&&e.code==='quota_exceeded'?'พื้นที่เก็บข้อมูลเต็ม กรุณาดาวน์โหลด CSV เก็บไว้':'บันทึกไม่สำเร็จ ลองอีกครั้ง'}
+
+/* ---------- state ---------- */
+let cur=dkey(new Date()),view='today',lastAdd=null,vtab='epi';
+const entries=k=>Object.values((days[k]||{}).e||{}).filter(e=>!e.del).sort((a,b)=>a.t-b.t);
+const toUnit=(amt,u)=>u===prof.unit?amt:(prof.unit==='oz'?amt/30:amt*30);
+const fmtAmt=v=>(prof.unit==='oz'?Math.round(v*10)/10:Math.round(v))+' '+prof.unit;
+function ongoingSleep(){let o=null;for(const k in days)for(const e of entries(k))if(e.type==='sleep'&&!e.te&&(!o||e.t>o.t))o=e;return o}
+function ageText(at=new Date()){
+  if(!prof.bd)return'ใส่วันเกิดที่แท็บ "ข้อมูลลูก"';
+  const b=parseKey(prof.bd),dd=Math.floor((at-b)/864e5);
+  if(dd<0)return'ยังไม่ถึงวันเกิด';
+  if(dd<60)return'อายุ '+dd+' วัน';
+  let m=(at.getFullYear()-b.getFullYear())*12+at.getMonth()-b.getMonth();if(at.getDate()<b.getDate())m--;
+  const r=new Date(b);r.setMonth(r.getMonth()+m);const d=Math.floor((at-r)/864e5);
+  return'อายุ '+(m>=12?Math.floor(m/12)+' ปี ':'')+(m%12)+' เดือน '+d+' วัน';
+}
+function summarize(k){
+  const s={milk:0,feeds:0,pee:0,poo:0,sleep:0,pump:0};
+  const st=parseKey(k).getTime(),en=st+864e5;
+  for(const e of entries(k)){
+    if(e.type==='bottle'){s.milk+=toUnit(e.amt,e.u);s.feeds++}
+    if(e.type==='breast')s.feeds++;
+    if(e.type==='pump')s.pump+=toUnit(e.amt,e.u);
+    if(e.type==='pee')s.pee++;
+    if(e.type==='poo'){s.poo++;if(e.pee)s.pee++}
+    if(e.type==='sleep'){const a=e.t,b=e.te||Math.min(Date.now(),en);s.sleep+=Math.max(0,Math.min(b,en)-Math.max(a,st))}
+  }
+  return s;
+}
+function detail(e){
+  switch(e.type){
+    case'breast':return(e.side||'')+(e.min?' · '+e.min+' นาที':'');
+    case'bottle':return fmtAmt(toUnit(e.amt,e.u))+(e.kind?' · '+e.kind:'');
+    case'pump':return fmtAmt(toUnit(e.amt,e.u));
+    case'poo':return[e.color,e.tex,e.pee?'+ ฉี่':''].filter(Boolean).join(' · ');
+    case'sleep':return e.te?hm(e.t)+'–'+hm(e.te)+' ('+dur(e.te-e.t)+')':'กำลังหลับ…';
+    case'temp':return e.v+' °C';
+    case'med':return e.what||'';
+    case'tummy':return e.min?e.min+' นาที':'';
+    default:return'';
+  }
+}
+
+/* ---------- render ---------- */
+function render(){
+  $('#bname').textContent=prof.name||'แตะเพื่อใส่ชื่อลูก';
+  $('#bage').textContent=ageText();
+  const today=dkey(new Date());
+  $('#dlabel').textContent=cur===today?'วันนี้ · '+thDate(parseKey(cur),{day:'numeric',month:'short'}):thDate(parseKey(cur),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  $('#next').disabled=cur>=today;$('#next').style.opacity=cur>=today?.3:1;
+  $('#daynav').classList.toggle('hide',view!=='today');
+  if(view==='today')rToday();
+  if(view==='hist')rHist();
+  if(view==='vac')rVac();
+  if(view==='grow')rGrow();
+  rNav();
+}
+function rToday(){
+  const s=summarize(cur),list=entries(cur);
+  const st=[[fmtAmt(s.milk),'นมขวดรวม'],[s.feeds+' มื้อ','กินนม'],[dur(s.sleep).replace(' น.',''),'นอนรวม'],[s.pee,'ฉี่ (ครั้ง)'],[s.poo,'อึ (ครั้ง)'],[s.pump?fmtAmt(s.pump):'–','ปั๊มได้']];
+  $('#stats').innerHTML=st.map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('');
+  // since last feed
+  let lf=null;for(const k in days)for(const e of entries(k))if((e.type==='bottle'||e.type==='breast')&&(!lf||e.t>lf.t))lf=e;
+  const sl=ongoingSleep();
+  let tx=lf?'กินนมล่าสุด <b>'+esc(dur(Date.now()-lf.t))+'</b> ที่แล้ว ('+esc(hm(lf.t))+(lf.type==='breast'&&lf.side?' · '+esc(lf.side):'')+')':'ยังไม่มีบันทึกการกินนม';
+  if(sl)tx+=' · กำลังหลับมา <b>'+esc(dur(Date.now()-sl.t))+'</b>';
+  $('#since').innerHTML=tx;
+  // timeline
+  const d0=parseKey(cur).getTime();
+  $('#tl').innerHTML=list.map(e=>{
+    const p=Math.max(0,(e.t-d0)/864e5*100);
+    if(e.type==='sleep'){const w=Math.max(.5,((e.te||Date.now())-e.t)/864e5*100);return`<i class="s" style="left:${p}%;width:${Math.min(w,100-p)}%"></i>`}
+    return`<i style="left:${p}%;background:${TYPES[e.type].c}" title="${esc(TYPES[e.type].n)}"></i>`;
+  }).join('');
+  // quick
+  const q=['bottle','breast','pump','pee','poo','sleep','temp','med','bath','tummy','note'];
+  $('#quick').innerHTML=q.map(k=>{
+    const on=k==='sleep'&&sl;
+    return`<button class="q${on?' on':''}" data-q="${k}">${svg(k)}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
+  }).join('');
+  // list
+  const lst=[...list].reverse();
+  $('#list').innerHTML=lst.length?lst.map(e=>{
+    const warn=(e.type==='poo'&&/⚠/.test(e.color||''))||(e.type==='temp'&&e.v>=37.5);
+    return`<li data-e="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(hm(e.t))}</span><span class="dot" style="background:${TYPES[e.type].c}"></span><span class="d">${TYPES[e.type].n}${warn?' ⚠':''}<small>${esc(detail(e))}${e.memo?' · '+esc(e.memo):''}</small></span></li>`;
+  }).join(''):'<li class="empty">ยังไม่มีรายการ แตะปุ่มด้านบนเพื่อเริ่มบันทึก</li>';
+  // vaccine banner
+  const nx=nextVac();
+  $('#vacbanner').innerHTML=nx?`<div class="card" role="button" tabindex="0" id="vb"><h2 style="font-size:17px">วัคซีนนัดถัดไป · ${esc(nx.label)}</h2><div>${nx.items.map(v=>esc(v.n)).join('<br>')}</div><p class="note">${esc(thDate(nx.date))} · ${esc(nx.rel)} · ถ้าฉีดแล้ว แตะที่นี่เพื่อบันทึก</p></div>`:'';
+}
+function rHist(){
+  const rows=[];const t=new Date();
+  for(let i=0;i<14;i++){const d=new Date(t);d.setDate(t.getDate()-i);rows.push(dkey(d))}
+  const ss=rows.map(k=>[k,summarize(k)]);
+  const mx=Math.max(1,...ss.map(([,s])=>s.milk));
+  $('#hist').innerHTML='<tr><th>วันที่</th><th>นม</th><th>มื้อ</th><th>ฉี่</th><th>อึ</th><th>นอน</th></tr>'+ss.map(([k,s])=>
+   `<tr data-k="${k}" style="cursor:pointer"><td>${esc(thDate(parseKey(k),{day:'numeric',month:'short'}))}</td><td>${esc(fmtAmt(s.milk))}<div class="bar" style="width:${s.milk/mx*100}%"></div></td><td>${s.feeds}</td><td${s.pee&&s.pee<6&&k!==dkey(t)?' style="color:var(--acc)"':''}>${s.pee}</td><td>${s.poo}</td><td>${esc(dur(s.sleep).replace(' น.',''))}</td></tr>`).join('');
+}
+function vacList(){
+  return(vtab==='epi'?EPI:OPT).filter(v=>v.cond!=='hbv'||prof.hbv);
+}
+function dueDate(m){if(!prof.bd)return null;const d=parseKey(prof.bd);d.setMonth(d.getMonth()+m);return d}
+function vstat(v){
+  if(vacs[v.id])return['done','ฉีดแล้ว '+thDate(parseKey(vacs[v.id].date),{day:'numeric',month:'short',year:'2-digit'})];
+  const d=dueDate(v.m);if(!d)return['later','รอใส่วันเกิด'];
+  const diff=(d-new Date())/864e5;
+  if(diff<0)return['due','ถึงกำหนดแล้ว'];
+  if(diff<=14)return['soon','อีก '+Math.ceil(diff)+' วัน'];
+  return['later',thDate(d,{day:'numeric',month:'short',year:'2-digit'})];
+}
+const mLabel=m=>m===0?'แรกเกิด':m<12?m+' เดือน':m%12?Math.floor(m/12)+' ปี '+(m%12)+' เดือน':m/12+' ปี';
+function rVac(){
+  $('#s-epi').classList.toggle('on',vtab==='epi');$('#s-opt').classList.toggle('on',vtab==='opt');
+  let h='',last=-1;
+  if(!prof.bd)h+='<div class="alert">ใส่วันเกิดลูกที่แท็บ "ข้อมูลลูก" เพื่อคำนวณวันนัดอัตโนมัติ</div>';
+  if(vtab==='opt')h+='<p class="note">วัคซีนเสริมเสียค่าใช้จ่าย อายุที่แสดงเป็นอายุเร็วที่สุดที่เริ่มได้ ปรึกษาแพทย์ก่อนเลือก</p>';
+  for(const v of vacList()){
+    if(v.m!==last){h+=`<div class="agehd">${mLabel(v.m)}</div>`;last=v.m}
+    const[c,t]=vstat(v);
+    h+=`<div class="vac" data-v="${v.id}" role="button" tabindex="0"><span class="d">${esc(v.n)}${v.x?'<small>'+esc(v.x)+'</small>':''}${vacs[v.id]&&vacs[v.id].place?'<small>ที่ '+esc(vacs[v.id].place)+'</small>':''}</span><span class="tag ${c}">${esc(t)}</span></div>`;
+  }
+  $('#vlist').innerHTML=h;
+}
+function nextVac(){
+  if(!prof.bd)return null;
+  const pend=EPI.filter(v=>(v.cond!=='hbv'||prof.hbv)&&!vacs[v.id]);
+  if(!pend.length)return null;
+  const m=Math.min(...pend.map(v=>v.m));const items=pend.filter(v=>v.m===m);
+  const date=dueDate(m),diff=Math.ceil((date-new Date())/864e5);
+  return{label:mLabel(m),items,date,rel:diff<0?'เลยกำหนดมา '+(-diff)+' วัน':diff===0?'วันนี้':'อีก '+diff+' วัน'};
+}
+function rGrow(){
+  const g=Object.entries(growth).map(([id,v])=>({id,...v})).sort((a,b)=>a.d<b.d?1:-1);
+  $('#glist').innerHTML=g.length?g.map(x=>`<li data-g="${esc(x.id)}" role="button" tabindex="0"><span class="d">${esc(thDate(parseKey(x.d)))}<small>${[x.w?x.w+' กก.':'',x.l?'ยาว '+x.l+' ซม.':'',x.h?'รอบศีรษะ '+x.h+' ซม.':''].filter(Boolean).map(esc).join(' · ')}</small></span></li>`).join(''):'<li class="empty">ยังไม่มีข้อมูล เพิ่มทุกครั้งที่ชั่งน้ำหนักหรือไปตรวจ</li>';
+  drawG(g.filter(x=>x.w).reverse());
+}
+function drawG(pts){
+  const el=$('#gchart'),W=el.clientWidth||300,H=160,P=28;
+  if(pts.length<2){el.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">กราฟน้ำหนักจะแสดงเมื่อมีอย่างน้อย 2 ครั้ง</text>`;return}
+  const xs=pts.map(p=>parseKey(p.d).getTime()),ys=pts.map(p=>+p.w);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)*.95,y1=Math.max(...ys)*1.05;
+  const X=x=>P+(x-x0)/(x1-x0||1)*(W-P*2),Y=y=>H-P+((y0-y)/(y1-y0||1))*(H-P*2);
+  const d=pts.map((p,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join(' ');
+  el.innerHTML=`<path d="${d}" fill="none" stroke="#2346c8" stroke-width="3"/>`+pts.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="4" fill="#ff5a4e"/>`).join('')+
+   `<text x="${X(xs.at(-1))}" y="${Y(ys.at(-1))-10}" text-anchor="end" font-size="13" fill="currentColor">${esc(ys.at(-1))} กก.</text><text x="${P}" y="${H-6}" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x0),{day:'numeric',month:'short'}))}</text><text x="${W-P}" y="${H-6}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(thDate(new Date(x1),{day:'numeric',month:'short'}))}</text>`;
+}
+const NAV=[['today','home','วันนี้'],['hist','hist','ย้อนหลัง'],['vac','vac','วัคซีน'],['grow','grow','การเติบโต'],['me','me','ข้อมูลลูก']];
+function rNav(){
+  $('#nav').innerHTML=NAV.map(([k,i,n])=>`<button data-nav="${k}" class="${view===k?'on':''}" aria-current="${view===k}">${svg(i)}${n}</button>`).join('');
+  for(const[k]of NAV)$('#v-'+k).classList.toggle('hide',view!==k);
+}
+function setView(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);render();scrollTo(0,0)}
+
+/* ---------- sheets ---------- */
+const sheet=$('#sheet'),panel=$('#panel');
+function open(html){panel.innerHTML=html;sheet.classList.add('open');const f=panel.querySelector('button,input');f&&f.focus()}
+function close(){sheet.classList.remove('open')}
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+// time for new entry: now if viewing today, else noon of that day
+function newT(){return cur===dkey(new Date())?Date.now():parseKey(cur).getTime()+12*36e5}
+function add(e){
+  e.id=uid();e.t=e.t||newT();const k=dkey(new Date(e.t));
+  putEntry(k,e);close();lastAdd={k,e};
+  toast('บันทึก'+TYPES[e.type].n+' '+hm(e.t));
+}
+let tt;function toast(m){$('#tmsg').textContent=m;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),5000)}
+$('#tundo').onclick=()=>{if(lastAdd){putEntry(lastAdd.k,{...lastAdd.e,del:true});lastAdd=null}$('#toast').classList.remove('show')};
+let pref={kind:'นมแม่'};try{Object.assign(pref,JSON.parse(localStorage.getItem('babylogpref')||'{}'))}catch(e){}
+const savePref=()=>{try{localStorage.setItem('babylogpref',JSON.stringify(pref))}catch(e){}};
+const amts=()=>prof.unit==='oz'?[0.5,1,1.5,2,2.5,3,3.5,4,5,6]:[15,30,45,60,75,90,120,150,180];
+
+function quick(k){
+  const sl=ongoingSleep();
+  if(k==='pee')return add({type:'pee'});
+  if(k==='bath')return add({type:'bath'});
+  if(k==='sleep'){
+    if(sl){const k2=dkey(new Date(sl.t));putEntry(k2,{...sl,te:Date.now()});toast('ตื่นแล้ว · หลับ '+dur(Date.now()-sl.t));return}
+    return add({type:'sleep'});
+  }
+  if(k==='bottle'||k==='pump'){
+    const kinds=k==='bottle'?`<div class="chips">${['นมแม่','นมผง'].map(x=>`<button class="chip${pref.kind===x?' on':''}" data-kind="${x}">${x}</button>`).join('')}</div>`:'';
+    return open(`<h3>${TYPES[k].n} · แตะปริมาณ (${prof.unit})</h3>${kinds}<div class="chips">${amts().map(a=>`<button class="chip" data-amt="${a}" data-k="${k}">${a}</button>`).join('')}</div><label for="oamt">ปริมาณอื่น</label><div class="row" style="margin-top:0"><input id="oamt" type="number" inputmode="decimal" step="0.1"><button class="btn" data-amtgo="${k}">บันทึก</button></div>`);
+  }
+  if(k==='breast'){
+    const last=Object.keys(days).sort().reverse().flatMap(d=>entries(d).reverse()).find(e=>e.type==='breast');
+    const sug=last&&last.side==='ซ้าย'?'ขวา':last&&last.side==='ขวา'?'ซ้าย':'ซ้าย';
+    pref.side=sug;
+    return open(`<h3>นมแม่ · เลือกข้าง แล้วแตะนาที</h3><p class="note">${last?'ครั้งก่อนข้าง'+esc(last.side||'-')+' แนะนำเริ่มข้าง'+sug:''}</p><div class="chips">${['ซ้าย','ขวา','ทั้งสองข้าง'].map(x=>`<button class="chip${x===sug?' on':''}" data-side="${x}">${x}</button>`).join('')}</div><div class="chips">${[5,10,15,20,25,30,40].map(m=>`<button class="chip" data-bmin="${m}">${m} นาที</button>`).join('')}<button class="chip" data-bmin="0">ไม่จับเวลา</button></div>`);
+  }
+  if(k==='poo')return open(`<h3>อึ · แตะสี</h3><div class="chips">${PTEX.map(x=>`<button class="chip" data-tex="${x}">${x}</button>`).join('')}</div><label class="sw" style="color:var(--ink)"><input type="checkbox" id="ppee" checked style="width:24px;min-height:24px"> มีฉี่ด้วย (นับฉี่ +1)</label><div class="chips">${POO.map(([n,c])=>`<button class="chip sw" data-pc="${n}"><i style="background:${c}"></i>${n}</button>`).join('')}</div><p class="note">อุจจาระสีซีด ขาว หรือสีขี้เถ้า ควรพาไปพบแพทย์โดยเร็ว</p>`);
+  if(k==='temp')return open(`<h3>วัดไข้ (°C)</h3><div class="chips">${[36.5,36.8,37,37.2,37.5,38,38.5].map(v=>`<button class="chip" data-tv="${v}">${v}</button>`).join('')}</div><label for="otv">ค่าอื่น</label><div class="row" style="margin-top:0"><input id="otv" type="number" inputmode="decimal" step="0.1"><button class="btn" id="tvgo">บันทึก</button></div>`);
+  if(k==='med')return open(`<h3>ยา / วิตามิน</h3><div class="chips">${['วิตามินรวม','ธาตุเหล็ก','ยาลดไข้','ยาแก้ท้องอืด','ยาหยอดตา'].map(x=>`<button class="chip" data-med="${x}">${x}</button>`).join('')}</div><label for="omed">ชื่อยาและขนาด</label><div class="row" style="margin-top:0"><input id="omed"><button class="btn" id="medgo">บันทึก</button></div>`);
+  if(k==='tummy')return open(`<h3>นอนคว่ำ (tummy time)</h3><div class="chips">${[2,3,5,10,15].map(m=>`<button class="chip" data-tm="${m}">${m} นาที</button>`).join('')}</div>`);
+  if(k==='note')return open(`<h3>โน้ต</h3><div class="chips">${['ตัวเหลือง','สะดือหลุด','แหวะนม','ร้องกวนมาก','ผื่น','สะอึก','ยิ้มครั้งแรก'].map(x=>`<button class="chip" data-nq="${x}">${x}</button>`).join('')}</div><label for="onote">เขียนเอง</label><textarea id="onote"></textarea><button class="btn" id="notego" style="width:100%;margin-top:8px">บันทึก</button>`);
+}
+function addAmt(k,a){if(!(a>0))return;const e={type:k,amt:+a,u:prof.unit};if(k==='bottle')e.kind=pref.kind;add(e)}
+panel.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.kind){pref.kind=d.kind;savePref();panel.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('on',x===b))}
+  if(d.amt)addAmt(d.k,d.amt);
+  if(d.amtgo)addAmt(d.amtgo,parseFloat($('#oamt').value));
+  if(d.side){pref.side=d.side;panel.querySelectorAll('[data-side]').forEach(x=>x.classList.toggle('on',x===b))}
+  if(d.bmin!==undefined)add({type:'breast',side:pref.side,min:+d.bmin||0});
+  if(d.tex){b.classList.toggle('on');}
+  if(d.pc){const tex=[...panel.querySelectorAll('[data-tex].on')].map(x=>x.dataset.tex).join(', ');add({type:'poo',color:d.pc,tex,pee:$('#ppee').checked})}
+  if(d.tv)addTemp(+d.tv);
+  if(b.id==='tvgo')addTemp(parseFloat($('#otv').value));
+  if(d.med)add({type:'med',what:d.med});
+  if(b.id==='medgo'&&$('#omed').value.trim())add({type:'med',what:$('#omed').value.trim()});
+  if(d.tm)add({type:'tummy',min:+d.tm});
+  if(d.nq)add({type:'note',memo:d.nq});
+  if(b.id==='notego'&&$('#onote').value.trim())add({type:'note',memo:$('#onote').value.trim()});
+  if(d.act)actions[d.act](d.id);
+});
+function addTemp(v){if(!(v>30&&v<45))return;add({type:'temp',v});
+  const young=prof.bd&&(Date.now()-parseKey(prof.bd))<90*864e5;
+  if(v>=38&&young)setTimeout(()=>open(`<h3>ไข้ ${v} °C</h3><div class="alert">เด็กอายุต่ำกว่า 3 เดือนที่มีไข้ 38°C ขึ้นไป ควรพาไปพบแพทย์ทันที ฉุกเฉินโทร 1669</div><button class="btn" style="width:100%" data-act="close">รับทราบ</button>`),300);
+}
+const toLocalInput=t=>{const d=new Date(t);return dkey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+function editEntry(id){
+  const e=entries(cur).find(x=>x.id===id);if(!e)return;
+  const amt=(e.type==='bottle'||e.type==='pump')?`<label for="eamt">ปริมาณ (${esc(e.u)})</label><input id="eamt" type="number" step="0.1" value="${esc(e.amt)}">`:'';
+  const tv=e.type==='temp'?`<label for="etv">อุณหภูมิ</label><input id="etv" type="number" step="0.1" value="${esc(e.v)}">`:'';
+  const te=e.type==='sleep'?`<label for="ete">ตื่นเวลา</label><input id="ete" type="datetime-local" value="${e.te?toLocalInput(e.te):''}">`:'';
+  open(`<h3>${TYPES[e.type].n}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${amt}${tv}<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}"><div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
+}
+const actions={
+  close,
+  del(id){const e=entries(cur).find(x=>x.id===id);if(e)putEntry(cur,{...e,del:true});close()},
+  save(id){
+    const e={...entries(cur).find(x=>x.id===id)};const nt=new Date($('#et').value).getTime();
+    if(nt)e.t=nt;e.memo=$('#em').value.trim();
+    if($('#eamt'))e.amt=parseFloat($('#eamt').value)||e.amt;
+    if($('#etv'))e.v=parseFloat($('#etv').value)||e.v;
+    if($('#ete')){const x=new Date($('#ete').value).getTime();e.te=x||null}
+    const nk=dkey(new Date(e.t));
+    if(nk!==cur){putEntry(cur,{...e,del:true});putEntry(nk,{...e,id:uid()})}else putEntry(cur,e);
+    close();
+  },
+  vsave(id){const date=$('#vd').value;if(!date)return;vacs[id]={date,place:$('#vp').value.trim(),note:$('#vn').value.trim()};putMetaL('vaccines',{v:vacs});close();render()},
+  vdel(id){delete vacs[id];putMetaL('vaccines',{v:vacs});close();render()},
+  gsave(id){const v={d:$('#gd').value,w:$('#gw').value,l:$('#gl').value,h:$('#gh').value};if(!v.d||!(v.w||v.l||v.h))return;growth[id||uid()]=v;putMetaL('growth',{g:growth});close();render()},
+  gdel(id){delete growth[id];putMetaL('growth',{g:growth});close();render()}
+};
+function editVac(id){
+  const v=[...EPI,...OPT].find(x=>x.id===id),r=vacs[id]||{};const due=dueDate(v.m);
+  open(`<h3>${esc(v.n)}</h3><p class="note">${due?'กำหนด '+esc(thDate(due)):''}${v.x?' · '+esc(v.x):''}</p><label for="vd">วันที่ฉีด</label><input id="vd" type="date" value="${esc(r.date||dkey(new Date()))}"><label for="vp">สถานที่</label><input id="vp" value="${esc(r.place||'')}" placeholder="เช่น รพ.สต. ใกล้บ้าน"><label for="vn">หมายเหตุ (ยี่ห้อ อาการหลังฉีด)</label><input id="vn" value="${esc(r.note||'')}"><div class="row">${vacs[id]?`<button class="btn del" data-act="vdel" data-id="${id}">ยังไม่ได้ฉีด</button>`:''}<button class="btn" data-act="vsave" data-id="${id}">บันทึกว่าฉีดแล้ว</button></div>`);
+}
+function editGrow(id){
+  const r=growth[id]||{d:dkey(new Date())};
+  open(`<h3>ชั่ง/วัด</h3><label for="gd">วันที่</label><input id="gd" type="date" value="${esc(r.d)}"><label for="gw">น้ำหนัก (กก.)</label><input id="gw" type="number" inputmode="decimal" step="0.01" value="${esc(r.w||'')}"><label for="gl">ความยาว (ซม.)</label><input id="gl" type="number" inputmode="decimal" step="0.1" value="${esc(r.l||'')}"><label for="gh">รอบศีรษะ (ซม.)</label><input id="gh" type="number" inputmode="decimal" step="0.1" value="${esc(r.h||'')}"><div class="row">${id?`<button class="btn del" data-act="gdel" data-id="${esc(id)}">ลบ</button>`:''}<button class="btn" data-act="gsave" data-id="${esc(id||'')}">บันทึก</button></div>`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-q],[data-nav],[data-e],[data-k],[data-v],[data-g],#vb');if(!t||panel.contains(t))return;
+  const d=t.dataset;
+  if(d.q)quick(d.q);
+  else if(d.nav)setView(d.nav);
+  else if(d.e)editEntry(d.e);
+  else if(d.k&&t.tagName==='TR'){cur=d.k;setView('today')}
+  else if(d.v)editVac(d.v);
+  else if(d.g)editGrow(d.g);
+  else if(t.id==='vb'){vtab='epi';setView('vac')}
+});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('[role=button]')){ev.preventDefault();ev.target.click()}});
+$('#prev').onclick=()=>{const d=parseKey(cur);d.setDate(d.getDate()-1);cur=dkey(d);ensureDay(cur);render()};
+$('#next').onclick=()=>{const d=parseKey(cur);d.setDate(d.getDate()+1);const k=dkey(d);if(k<=dkey(new Date())){cur=k;ensureDay(cur);render()}};
+$('#s-epi').onclick=()=>{vtab='epi';rVac()};$('#s-opt').onclick=()=>{vtab='opt';rVac()};
+$('#addg').onclick=()=>editGrow(null);
+$('#bnamebtn').onclick=()=>open(`<h3>ชื่อลูก</h3><label for="nn">ชื่อเล่น</label><input id="nn" value="${esc(prof.name||'')}" placeholder="พิมพ์ชื่อเล่นของลูก"><button class="btn" data-act="nsave" style="width:100%;margin-top:12px">บันทึกชื่อ</button>`);
+actions.nsave=()=>{prof={...prof,name:$('#nn').value.trim()};putMetaL('profile',prof);fillProf();close();render();toast('เปลี่ยนชื่อแล้ว')};
+function fillProf(){$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv}
+$('#psave').onclick=()=>{prof={name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
+function daySummaryText(k){const s=summarize(k);return`${prof.name||'ลูก'} ${thDate(parseKey(k))}\nนมขวด ${fmtAmt(s.milk)} · กินนม ${s.feeds} มื้อ · ฉี่ ${s.pee} · อึ ${s.poo} · นอน ${dur(s.sleep)}`+(s.pump?` · ปั๊ม ${fmtAmt(s.pump)}`:'')+'\n'+entries(k).map(e=>hm(e.t)+' '+TYPES[e.type].n+' '+detail(e)+(e.memo?' ('+e.memo+')':'')).join('\n')}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(daySummaryText(dkey(new Date())));toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
+$('#csv').onclick=async()=>{
+  let all={...days};
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['วันที่','เวลา','ประเภท','รายละเอียด','หมายเหตุ']];
+  for(const k of Object.keys(all).sort()){days[k]=days[k]||all[k];for(const e of Object.values(all[k].e||{}).filter(e=>!e.del).sort((a,b)=>a.t-b.t))rows.push([k,hm(e.t),TYPES[e.type].n,detail(e),e.memo||''])}
+  for(const v of [...EPI,...OPT])if(vacs[v.id])rows.push([vacs[v.id].date,'','วัคซีน',v.n,[vacs[v.id].place,vacs[v.id].note].filter(Boolean).join(' ')]);
+  for(const g of Object.values(growth))rows.push([g.d,'','ชั่ง/วัด',[g.w&&g.w+' กก.',g.l&&g.l+' ซม.',g.h&&'ศีรษะ '+g.h+' ซม.'].filter(Boolean).join(' '),'']);
+  const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\n');
+  saveFile('baby-log-'+dkey(new Date())+'.csv',csv,'text/csv');
+};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)&&h!==view){view=h;render()}});
+{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h))view=h}
+setInterval(()=>{if(!sheet.classList.contains('open')&&view==='today')rToday()},60000);
+new ResizeObserver(()=>{if(view==='grow')rGrow()}).observe(document.body);
+fillProf();render();
+
+/* ---------- local storage, backup, install ---------- */
+function ensureDay(){}
+async function saveFile(name,text,type){
+  const blob=new Blob([text],{type});
+  const f=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return true;
+}
+function bkText(){$('#bkinfo').textContent=bkAt?'สำรองล่าสุด '+thDate(new Date(bkAt))+' '+hm(bkAt):'ยังไม่เคยสำรองข้อมูล';
+  const old=!bkAt||Date.now()-bkAt>7*864e5;const n=Object.keys(days).length;
+  $('#sync').textContent=n>3&&old?'ไม่ได้สำรองข้อมูลเกิน 7 วัน · ไปที่ "ข้อมูลลูก" เพื่อสำรอง':'ข้อมูลเก็บในเครื่องนี้ · ใช้งานได้แม้ไม่มีเน็ต'}
+$('#bk').onclick=async()=>{
+  const data=JSON.stringify({app:'babylog',v:1,at:Date.now(),days,prof,vacs,growth});
+  const nm=(prof.name||'baby').replace(/[^\w฀-๿-]/g,'')+'-backup-'+dkey(new Date())+'.json';
+  if(await saveFile(nm,data,'application/json')){bkAt=Date.now();try{localStorage.setItem('babylogbk',bkAt)}catch(e){}bkText();toast('สำรองข้อมูลแล้ว')}
+};
+$('#rs').onchange=async ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  try{const s=JSON.parse(await f.text());if(s.app!=='babylog')throw 0;
+    open(`<h3>กู้คืนข้อมูล</h3><p>ไฟล์สำรองวันที่ ${esc(thDate(new Date(s.at)))} มีข้อมูล ${Object.keys(s.days||{}).length} วัน จะรวมเข้ากับข้อมูลในเครื่องนี้ (รายการเดิมไม่หาย)</p><div class="row"><button class="btn alt" data-act="close">ยกเลิก</button><button class="btn" data-act="restore">กู้คืน</button></div>`);
+    actions.restore=()=>{for(const k in s.days||{}){days[k]=days[k]||{d:k,e:{}};Object.assign(days[k].e,s.days[k].e||{})}
+      if(s.prof&&(!prof.bd||!prof.name))prof={...prof,...s.prof};Object.assign(vacs,s.vacs||{});Object.assign(growth,s.growth||{});
+      lsSave();fillProf();close();render();toast('กู้คืนข้อมูลแล้ว')};
+  }catch(e){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป')}
+  ev.target.value='';
+};
+(async()=>{
+  bkText();
+  let ok=false;try{ok=navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('#persist').textContent=(ok?'เครื่องนี้ล็อกข้อมูลไว้ไม่ให้ถูกลบอัตโนมัติแล้ว':'')+(standalone?'':' · แนะนำ: เพิ่มแอปไว้ที่หน้าจอโฮม (Safari: ปุ่มแชร์ > เพิ่มไปยังหน้าจอโฮม, Chrome: เมนู ⋮ > ติดตั้งแอป) ข้อมูลจะปลอดภัยกว่า');
+  if('serviceWorker' in navigator)try{await navigator.serviceWorker.register('sw.js')}catch(e){}
+})();
+addEventListener('storage',e=>{if(e.key===LS)location.reload()});
+}
+</script>
+</body>
+</html>
