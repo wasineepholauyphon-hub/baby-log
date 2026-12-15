@@ -392,7 +392,7 @@ function detail(e){
   switch(e.type){
     case'breast':return e.run?(e.side||'')+' · กำลังให้นม… '+dur(Date.now()-e.t):(e.side||'')+(e.min?' · '+e.min+' นาที':'');
     case'bottle':return fmtAmt(toUnit(e.amt,e.u));
-    case'pump':return fmtAmt(toUnit(e.amt,e.u));
+    case'pump':return fmtAmt(toUnit(e.amt,e.u))+(e.dest?' · '+e.dest:'');
     case'poo':return[e.color,e.tex,e.pee?'+ ฉี่':''].filter(Boolean).join(' · ');
     case'sleep':return e.te?hm(e.t)+'–'+hm(e.te)+' ('+dur(e.te-e.t)+')':'กำลังหลับ…';
     case'temp':return e.v+' °C';
@@ -585,7 +585,7 @@ function quick(k){
   const qn=k==='bottle'?(pref.kind==='นมผง'?'นมชง':'นมแม่ใส่ขวด'):TYPES[k].n;
   if(k==='bottle'||k==='pump'){
     const sb=avail();
-    const extra=k==='pump'?`<label class="sw" style="color:var(--ink)"><input type="checkbox" id="pstk" checked style="width:24px;min-height:24px"> เก็บเข้าสต๊อกนมแม่</label><div class="chips" data-grp="sloc">${LOC.map((l,i)=>`<button class="chip${i===0?' on':''}" data-opt="${l[0]}">${l[1]}</button>`).join('')}</div>`:(k==='bottle'&&pref.kind==='นมแม่'&&sb.length?`<label class="sw" style="color:var(--ink)"><input type="checkbox" id="ustk" checked style="width:24px;min-height:24px"> ใช้จากสต๊อก (ตัดถุงที่ควรใช้ก่อนให้อัตโนมัติ · เหลือ ${esc(fmtAmt(sb.reduce((a,b)=>a+toUnit(b.amt,b.u),0)))})</label>`:'');
+    const extra=k==='pump'?`<label>นมที่ปั๊มได้</label><div class="chips" data-grp="pdest">${['เก็บเข้าสต๊อก','ให้ลูกกินเลย','ไม่ได้เก็บ'].map((x,i)=>`<button class="chip${i===0?' on':''}" data-opt="${x}">${x}</button>`).join('')}</div><label>ถ้าเก็บ เก็บที่ไหน</label><div class="chips" data-grp="sloc">${LOC.map((l,i)=>`<button class="chip${i===0?' on':''}" data-opt="${l[0]}">${l[1]}</button>`).join('')}</div>`:(k==='bottle'&&pref.kind==='นมแม่'&&sb.length?`<label class="sw" style="color:var(--ink)"><input type="checkbox" id="ustk" checked style="width:24px;min-height:24px"> ใช้จากสต๊อก (ตัดถุงที่ควรใช้ก่อนให้อัตโนมัติ · เหลือ ${esc(fmtAmt(sb.reduce((a,b)=>a+toUnit(b.amt,b.u),0)))})</label>`:'');
     const kinds=false?`<div class="chips">${['นมแม่','นมผง'].map(x=>`<button class="chip${pref.kind===x?' on':''}" data-kind="${x}">${x}</button>`).join('')}</div>`:'';
     return open(`<h3>${qn} · แตะปริมาณ (${prof.unit})</h3>${extra}${kinds}<div class="chips">${amts().map(a=>`<button class="chip" data-amt="${a}" data-k="${k}">${a}</button>`).join('')}</div><label for="oamt">ปริมาณอื่น</label><div class="row" style="margin-top:0"><input id="oamt" type="number" inputmode="decimal" step="0.1"><button class="btn" data-amtgo="${k}">บันทึก</button></div>`);
   }
@@ -604,7 +604,9 @@ function quick(k){
 }
 function addAmt(k,a){if(!(a>0))return;const e={type:k,amt:+a,u:prof.unit};if(k==='bottle')e.kind=pref.kind;
   const ps=$('#pstk'),us=$('#ustk');
-  if(k==='pump'&&ps&&ps.checked){const id=uid();stock[id]={id,amt:+a,u:prof.unit,t:Date.now(),loc:grp('sloc')[0]||'fridge'};lsSave()}
+  const pd=k==='pump'?(grp('pdest')[0]||'เก็บเข้าสต๊อก'):'';if(pd)e.dest=pd;
+  if(pd==='ให้ลูกกินเลย'){e.dest=pd;add(e);const f={type:'bottle',kind:'นมแม่',amt:+a,u:prof.unit,memo:'จากที่ปั๊มเมื่อกี้'};add(f);toast('บันทึกปั๊มนม + ลูกกินนมแม่ '+fmtAmt(+a));return}
+  if(k==='pump'&&pd==='เก็บเข้าสต๊อก'){const id=uid();stock[id]={id,amt:+a,u:prof.unit,t:Date.now(),loc:grp('sloc')[0]||'fridge'};lsSave()}
   if(k==='bottle'&&us&&us.checked)useStock(+a);
   add(e)}
 /* ---------- appointments ---------- */
@@ -712,6 +714,7 @@ function editEntry(id){
     bottle:()=>'<label>ประเภท</label>'+ch('swap',['นมชง','นมแม่ใส่ขวด','เข้าเต้า'],[e.kind==='นมผง'?'นมชง':'นมแม่ใส่ขวด']),
     breast:()=>'<label>ประเภท</label>'+ch('swap',['เข้าเต้า','นมชง','นมแม่ใส่ขวด'],['เข้าเต้า'])+`<label for="ebamt">ถ้าเปลี่ยนเป็นนมขวด ใส่ปริมาณ (${prof.unit})</label><input id="ebamt" type="number" inputmode="decimal" step="0.1">`+'<label>ข้าง</label>'+ch('side',['ซ้าย','ขวา','ทั้งสองข้าง'],[e.side])+`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
     poo:()=>'<label>ประเภท</label>'+ch('swap',['อึ','ฉี่'],['อึ'])+'<label>สี</label>'+ch('pc',POO.map(x=>x[0]),[e.color])+'<label>ลักษณะ</label>'+ch('tex',PTEX,split(e.tex),1)+`<label class="sw" style="color:var(--ink)"><input type="checkbox" id="epee" ${e.pee?'checked':''} style="width:24px;min-height:24px"> มีฉี่ด้วย</label>`,
+    pump:()=>'<label>นมที่ปั๊มได้</label>'+ch('pdest',['เก็บเข้าสต๊อก','ให้ลูกกินเลย','ไม่ได้เก็บ'],[e.dest||''])+'<p class="note">การแก้ตรงนี้เปลี่ยนแค่ป้ายกำกับ ถ้าต้องแก้สต๊อกหรือมื้อนม ให้แก้ที่รายการนั้นโดยตรง</p>',
     med:()=>`<label for="ewhat">ชื่อยาและขนาด</label><input id="ewhat" value="${esc(e.what||'')}">`,
     tummy:()=>`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
     pee:()=>'<label>เปลี่ยนเป็น</label>'+ch('swap',['ฉี่','อึ'],['ฉี่'])
@@ -744,6 +747,7 @@ const actions={
     if(e.type==='breast'){if(g('side')[0])e.side=g('side')[0];e.min=+$('#emin').value||0;if(e.min)e.run=false}
     if(e.type==='tummy')e.min=+$('#emin').value||0;
     if(e.type==='poo'){if(g('pc')[0])e.color=g('pc')[0];e.tex=g('tex').join(', ');e.pee=$('#epee').checked}
+    if(e.type==='pump'&&g('pdest')[0])e.dest=g('pdest')[0];
     if(e.type==='med')e.what=$('#ewhat').value.trim();
     const sw=g('swap')[0];
     if(e.type==='bottle'&&sw==='เข้าเต้า'){e.type='breast';e.side=e.side||'ซ้าย';e.min=e.min||0}
