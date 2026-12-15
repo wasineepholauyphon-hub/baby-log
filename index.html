@@ -605,7 +605,12 @@ function quick(k){
 function addAmt(k,a){if(!(a>0))return;const e={type:k,amt:+a,u:prof.unit};if(k==='bottle')e.kind=pref.kind;
   const ps=$('#pstk'),us=$('#ustk');
   const pd=k==='pump'?(grp('pdest')[0]||'เก็บเข้าสต๊อก'):'';if(pd)e.dest=pd;
-  if(pd==='ให้ลูกกินเลย'){e.dest=pd;add(e);const f={type:'bottle',kind:'นมแม่',amt:+a,u:prof.unit,memo:'จากที่ปั๊มเมื่อกี้'};add(f);toast('บันทึกปั๊มนม + ลูกกินนมแม่ '+fmtAmt(+a));return}
+  if(pd==='ให้ลูกกินเลย'){const t0=toLocalInput(newT());
+    return open(`<h3>ปั๊ม ${esc(a)} ${prof.unit} แล้วให้ลูกกินเลย</h3><p class="note">จะบันทึกเป็น 2 รายการ: 🫗 ปั๊มนม และ 🥛 นมแม่ใส่ขวด ใส่เวลาแยกกันได้</p>
+    <label for="ppt">🫗 ปั๊มเสร็จเวลา</label><input id="ppt" type="datetime-local" value="${t0}">
+    <label for="pft">🥛 ลูกกินเวลา</label><input id="pft" type="datetime-local" value="${t0}">
+    <label for="pfa">ลูกกินไป (${prof.unit})</label><input id="pfa" type="number" inputmode="decimal" step="0.1" value="${esc(a)}">
+    <button class="btn" data-act="pfeed" data-id="${esc(a)}" style="width:100%;margin-top:12px">บันทึกทั้ง 2 รายการ</button>`)}
   if(k==='pump'&&pd==='เก็บเข้าสต๊อก'){const id=uid();stock[id]={id,amt:+a,u:prof.unit,t:Date.now(),loc:grp('sloc')[0]||'fridge'};lsSave()}
   if(k==='bottle'&&us&&us.checked)useStock(+a);
   add(e)}
@@ -724,6 +729,11 @@ function editEntry(id){
   open(`<h3>${esc(lab(e))}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${xtra}${amt}${tv}<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}"><div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
 }
 const actions={
+  pfeed(a){const pt=new Date($('#ppt').value).getTime()||Date.now(),ft=new Date($('#pft').value).getTime()||pt,fa=parseFloat($('#pfa').value)||+a;
+    const pid=uid(),fid=uid();
+    putEntry(dkey(new Date(pt)),{id:pid,type:'pump',amt:+a,u:prof.unit,t:pt,dest:'ให้ลูกกินเลย',memo:'ลูกกิน '+fmtAmt(fa)+' เวลา '+hm(ft)});
+    putEntry(dkey(new Date(ft)),{id:fid,type:'bottle',kind:'นมแม่',amt:fa,u:prof.unit,t:ft,memo:'จากที่ปั๊มเวลา '+hm(pt)});
+    close();lastAdd=null;open(`<h3>บันทึกแล้ว 2 รายการ</h3><ul class="list"><li><span class="t">${esc(hm(pt))}</span><span class="dot" style="background:${TYPES.pump.c}"></span><span class="d">🫗 ปั๊มนม<small>${esc(fmtAmt(+a))} · ให้ลูกกินเลย</small></span></li><li><span class="t">${esc(hm(ft))}</span><span class="dot" style="background:${TYPES.bmilk.c}"></span><span class="d">🥛 นมแม่ใส่ขวด<small>${esc(fmtAmt(fa))} · จากที่ปั๊ม</small></span></li></ul><p class="note">แตะรายการในหน้าวันนี้เพื่อแก้ไขทีหลังได้</p><button class="btn" data-act="close" style="width:100%">ตกลง</button>`)},
   apsave(id){const d=$('#apd').value;if(!d){$('#apd').focus();return}const nid=id||uid();
     appts[nid]={id:nid,who:panel.querySelector('[data-act=apsave]').dataset.who,what:$('#apw').value.trim(),d,tm:$('#aptm').value,place:$('#app').value.trim(),note:$('#apn').value.trim(),done:!!($('#apdone')&&$('#apdone').checked)};
     lsSave();panel.onclick=null;close();render();toast('บันทึกนัดแล้ว')},
