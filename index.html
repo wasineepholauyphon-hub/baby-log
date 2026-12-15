@@ -397,7 +397,7 @@ function render(){
 }
 function rToday(){
   const s=summarize(cur),list=entries(cur);
-  const st=[[fmtAmt(s.formula),'นมชงรวม'],[fmtAmt(s.bmilk),'นมแม่ใส่ขวดรวม'],[s.bf+' ครั้ง · '+s.bfmin+' น.','เข้าเต้า'],[dur(s.sleep).replace(' น.',''),'นอนรวม'],[s.pee+' · '+s.poo,'ฉี่ · อึ (ครั้ง)'],[s.pump?fmtAmt(s.pump):'–','ปั๊มได้']];
+  const st=[[fmtAmt(s.formula),'นมชงรวม'],[fmtAmt(s.bmilk),'นมแม่ใส่ขวดรวม'],[s.bf+' ครั้ง','เข้าเต้า รวม '+s.bfmin+' นาที'],[dur(s.sleep).replace(' น.',''),'นอนรวม'],[s.pee+' · '+s.poo,'ฉี่ · อึ (ครั้ง)'],[s.pump?fmtAmt(s.pump):'–','ปั๊มได้']];
   $('#stats').innerHTML=st.map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('');
   // since last feed
   let lf=null;for(const k in days)for(const e of entries(k))if((e.type==='bottle'||e.type==='breast')&&(!lf||e.t>lf.t))lf=e;
@@ -567,7 +567,7 @@ function quick(k){
     const last=Object.keys(days).sort().reverse().flatMap(d=>entries(d).reverse()).find(e=>e.type==='breast');
     const sug=last&&last.side==='ซ้าย'?'ขวา':last&&last.side==='ขวา'?'ซ้าย':'ซ้าย';
     pref.side=sug;
-    return open(`<h3>เข้าเต้า · เลือกข้าง แล้วจับเวลาหรือแตะนาที</h3><button class="btn" data-bstart="1" style="width:100%;margin:4px 0 10px">⏱ เริ่มจับเวลาให้นม</button><p class="note">${last?'ครั้งก่อนข้าง'+esc(last.side||'-')+' แนะนำเริ่มข้าง'+sug:''}</p><div class="chips">${['ซ้าย','ขวา','ทั้งสองข้าง'].map(x=>`<button class="chip${x===sug?' on':''}" data-side="${x}">${x}</button>`).join('')}</div><div class="chips">${[5,10,15,20,25,30,40].map(m=>`<button class="chip" data-bmin="${m}">${m} นาที</button>`).join('')}<button class="chip" data-bmin="0">ไม่จับเวลา</button></div>`);
+    return open(`<h3>เข้าเต้า · เลือกข้าง แล้วจับเวลาหรือแตะนาที</h3><button class="btn" data-bstart="1" style="width:100%;margin:4px 0 10px">⏱ เริ่มจับเวลาให้นม</button><p class="note">${last?'ครั้งก่อนข้าง'+esc(last.side||'-')+' แนะนำเริ่มข้าง'+sug:''}</p><div class="chips">${['ซ้าย','ขวา','ทั้งสองข้าง'].map(x=>`<button class="chip${x===sug?' on':''}" data-side="${x}">${x}</button>`).join('')}</div><div class="chips">${[5,10,15,20,25,30,40].map(m=>`<button class="chip" data-bmin="${m}">${m} นาที</button>`).join('')}<button class="chip" data-bmin="0">ไม่จับเวลา</button></div><h3 style="font-size:17px;margin-top:8px">หรือใส่เวลาเอง</h3><label for="bmn">นานกี่นาที</label><input id="bmn" type="number" inputmode="numeric" min="1" placeholder="พิมพ์จำนวนนาที เช่น 18"><label for="bst">เริ่มให้นมเวลา</label><input id="bst" type="datetime-local" value="${toLocalInput(newT())}"><button class="btn" data-bman="1" style="width:100%;margin-top:10px">บันทึกเข้าเต้า</button>`);
   }
   if(k==='poo')return open(`<h3>อึ · แตะสี</h3><div class="chips">${PTEX.map(x=>`<button class="chip" data-tex="${x}">${x}</button>`).join('')}</div><label class="sw" style="color:var(--ink)"><input type="checkbox" id="ppee" checked style="width:24px;min-height:24px"> มีฉี่ด้วย (นับฉี่ +1)</label><div class="chips">${POO.map(([n,c])=>`<button class="chip sw" data-pc="${n}"><i style="background:${c}"></i>${n}</button>`).join('')}</div><p class="note">อุจจาระสีซีด ขาว หรือสีขี้เถ้า ควรพาไปพบแพทย์โดยเร็ว</p>`);
   if(k==='temp')return open(`<h3>วัดไข้ (°C)</h3><div class="chips">${[36.5,36.8,37,37.2,37.5,38,38.5].map(v=>`<button class="chip" data-tv="${v}">${v}</button>`).join('')}</div><label for="otv">ค่าอื่น</label><div class="row" style="margin-top:0"><input id="otv" type="number" inputmode="decimal" step="0.1"><button class="btn" id="tvgo">บันทึก</button></div>`);
@@ -582,6 +582,7 @@ panel.addEventListener('click',ev=>{
   if(d.amt)addAmt(d.k,d.amt);
   if(d.amtgo)addAmt(d.amtgo,parseFloat($('#oamt').value));
   if(d.side){pref.side=d.side;panel.querySelectorAll('[data-side]').forEach(x=>x.classList.toggle('on',x===b))}
+  if(d.bman){const m=parseInt($('#bmn').value),t=new Date($('#bst').value).getTime();if(!(m>0)){$('#bmn').focus();return}add({type:'breast',side:pref.side,min:m,t:t||undefined});}
   if(d.bstart)add({type:'breast',side:pref.side,run:true});
   if(d.bmin!==undefined)add({type:'breast',side:pref.side,min:+d.bmin||0});
   if(d.tex){b.classList.toggle('on');}
