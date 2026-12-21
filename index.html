@@ -23,13 +23,13 @@ h1,h2,h3{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:500;line-h
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 56px}
+header{background:var(--hdr,var(--brand));color:var(--hink,#fff);padding:calc(12px + env(safe-area-inset-top)) 16px 56px}
 .wrap{max-width:760px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .top h1{font-size:clamp(22px,6.5vw,30px);overflow-wrap:anywhere}
 .age{opacity:.9;font-size:15px}
 .daynav{display:flex;align-items:center;gap:6px;margin-top:10px}
-.daynav button{color:#fff;width:44px;height:44px;border-radius:12px;background:#ffffff22;font-size:20px}
+.daynav button{color:inherit;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:20px}
 .daynav b{flex:1;text-align:center;font-weight:500}
 main{position:relative;z-index:1;max-width:760px;margin:-44px auto 0;padding:0 12px 110px}
 .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
@@ -126,7 +126,7 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
 </head>
 <body>
 <header><div class="wrap">
-  <span class="deco" id="deco" aria-hidden="true"></span><div class="top" style="justify-content:flex-start;gap:12px"><span class="av" id="av" role="button" tabindex="0" aria-label="เลือกอิโมจิประจำตัวลูก"></span><div><button id="bnamebtn" aria-label="แก้ชื่อลูก" style="color:#fff;text-align:start;padding:0;display:flex;align-items:center;gap:8px"><h1 id="bname">ลูกน้อย</h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="age" id="bage">ใส่วันเกิดที่แท็บ "ข้อมูลลูก"</div></div></div>
+  <span class="deco" id="deco" aria-hidden="true"></span><div class="top" style="justify-content:flex-start;gap:12px"><span class="av" id="av" role="button" tabindex="0" aria-label="เลือกอิโมจิประจำตัวลูก"></span><div><button id="bnamebtn" aria-label="แก้ชื่อลูก" style="color:inherit;text-align:start;padding:0;display:flex;align-items:center;gap:8px"><h1 id="bname">ลูกน้อย</h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="age" id="bage">ใส่วันเกิดที่แท็บ "ข้อมูลลูก"</div></div></div>
   <div class="daynav" id="daynav"><button id="prev" aria-label="วันก่อน">‹</button><b id="dlabel">วันนี้</b><button id="next" aria-label="วันถัดไป">›</button></div>
   <div class="status" id="sync"></div>
 </div></header>
@@ -910,15 +910,18 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.me){const e=mom.e[t.dataset.me];if(e)mQuick(e.type,e)}
   else if(t.dataset.mappt)open(`<h3>ตรวจหลังคลอด 6 สัปดาห์</h3><label for="ad">วันที่ไปตรวจ (เว้นว่างถ้ายังไม่ได้ไป)</label><input id="ad" type="date" value="${esc(mom.appt.pp6||'')}"><button class="btn" data-act="appt" style="width:100%;margin-top:12px">บันทึก</button>`);
 });
+const PASTEL=[['ฟ้าพาสเทล','#bfe3ff','#2f72c9'],['ชมพูพาสเทล','#ffd1e3','#c94b80'],['ม่วงพาสเทล','#e2d4ff','#7356cc'],['มิ้นต์พาสเทล','#c6f0e1','#1f8a70'],['เหลืองพาสเทล','#fff0b3','#a87b00'],['พีชพาสเทล','#ffd9c7','#cf6534'],['ลาเวนเดอร์','#ece3f7','#8a5fb8'],['เขียวพาสเทล','#d6f2c9','#4a8a2a']];
 const THEMES=[['ฟ้า','#2346c8'],['ชมพู','#d63c78'],['ม่วง','#7445d1'],['มิ้นต์','#0f8f7c'],['ส้มพีช','#e0662e'],['แดงเชอร์รี่','#c42b3b'],['ครามเข้ม','#1d4e89'],['น้ำตาลโกโก้','#8a5a3c']];
 const AVS=['👶','🍼','🧸','🐣','🐥','🐰','🐻','🐼','🐨','🦁','🐯','🐶','🐱','🦊','🐳','🦄','🌈','⭐','🌙','☀️','🌸','🌼','🍓','🍑','🎀','🚀','🦕','💙','💗','🤍'];
 const DECO={'👶':'🍼⭐','🧸':'⭐🌙','🐣':'🌼🐥','🐰':'🥕🌸','🐻':'🍯⭐','🐳':'🫧🌊','🦄':'🌈✨','🌈':'☁️✨','🚀':'⭐🌙','🦕':'🌿⭐','🌸':'🌸🌼','🍓':'🍓💗'};
 function applyDeco(){
-  const c=(THEMES.find(t=>t[1]===prof.theme)||THEMES[0])[1];
-  document.documentElement.style.setProperty('--brand',c);
+  let c;
+  const th=[...THEMES,...PASTEL].find(t=>t[1]===prof.theme)||THEMES[0];c=th[1];const rs=document.documentElement.style;
+  rs.setProperty('--brand',th[2]||th[1]);rs.setProperty('--hdr',th[1]);rs.setProperty('--hink',th[2]?'#24283f':'#fff');
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;
   const e=AVS.includes(prof.avatar)?prof.avatar:'👶';$('#av').textContent=e;$('#deco').textContent=DECO[e]||'✨⭐';
-  $('#sws').innerHTML=THEMES.map(([n,c2])=>`<button data-th="${c2}" class="${c2===c?'on':''}" style="background:${c2}" aria-label="${n}" title="${n}"></button>`).join('');
+  const sw=l=>l.map(([n,c2])=>`<button data-th="${c2}" class="${c2===c?'on':''}" style="background:${c2}" aria-label="${n}" title="${n}"></button>`).join('');
+  $('#sws').innerHTML=sw(THEMES)+'<span style="flex-basis:100%;font-size:14px;color:var(--mute)">โทนพาสเทล</span>'+sw(PASTEL);
   $('#emos').innerHTML=AVS.map(a=>`<button data-av="${a}" class="${a===e?'on':''}">${a}</button>`).join('');
   $('#p-emo').checked=prof.emo!==false;
 }
