@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6ff,#0b1128);--card:light-dark(#fff,#151d3d);--ink:light-dark(#141a33,#eef1ff);--mute:light-dark(#5b6380,#a3abcc);--brand:#2346c8;--brand2:color-mix(in srgb,var(--brand) 14%,var(--card));--acc:#ff5a4e;--ok:#14955f;--warn:#d98a00;--line:light-dark(#dfe4f5,#27315e)}
+:root{color-scheme:light dark;--bg:light-dark(color-mix(in srgb,var(--hdr,var(--brand)) 13%,#fff),color-mix(in srgb,var(--brand) 14%,#0b1128));--card:light-dark(#fff,#151d3d);--ink:light-dark(#141a33,#eef1ff);--mute:light-dark(#5b6380,#a3abcc);--brand:#2346c8;--brand2:color-mix(in srgb,var(--brand) 14%,var(--card));--acc:#ff5a4e;--ok:#14955f;--warn:#d98a00;--line:light-dark(#dfe4f5,#27315e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
@@ -41,7 +41,7 @@ main{position:relative;z-index:1;max-width:760px;margin:-44px auto 0;padding:0 1
 .since b{color:var(--acc)}
 .tl{position:relative;height:38px;margin-top:12px;border-radius:10px;background:var(--brand2);overflow:hidden}
 .tl i{position:absolute;top:0;bottom:0;width:3px;border-radius:2px}
-.tl .s{background:#7b8ce8aa;width:auto}
+.tl .s{background:color-mix(in srgb,var(--brand) 55%,transparent);width:auto}
 .tlh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -109,7 +109,8 @@ th{font-weight:500;color:var(--mute);font-size:13px}
 .note{font-size:13px;color:var(--mute)}
 .ch{margin:6px 0 16px}.ch h3{font-size:16px;margin:0 0 6px}.ch h3 span{font:400 13px "IBM Plex Sans Thai",sans-serif;color:var(--mute)}
 .cols{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line);position:relative}
-.cols>div{flex:1;border-radius:4px 4px 0 0;min-height:1px;position:relative}
+.cols>div{flex:1;border-radius:6px 6px 0 0;min-height:1px;position:relative;background:var(--brand)}
+.cols{margin-top:18px}.cols>div b{position:absolute;left:50%;transform:translateX(-50%);top:-17px;font:600 11px Mitr,sans-serif;color:var(--ink);white-space:nowrap}
 .cols>div.part{opacity:.45}
 .ref{position:absolute;left:0;right:0;border-top:2px dashed var(--acc);pointer-events:none}
 .ref em{position:absolute;right:0;top:-18px;font-size:11px;color:var(--acc);font-style:normal}
@@ -160,7 +161,7 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
   <div class="card"><h2>รูปแบบการนอนและกินนม</h2><p class="note">แต่ละแถวคือ 1 วัน ดูว่าลูกเริ่มนอนและกินเป็นเวลาหรือยัง</p>
     <div id="pattern"></div>
     <div class="xl" style="margin-inline-start:52px"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
-    <div class="lg"><span><i style="background:#5b6fe0"></i>นอน</span><span><i style="background:#ff5a4e"></i>กินนม</span><span><i style="background:#9a6a2f"></i>อึ</span></div></div>
+    <div class="lg"><span><i style="background:var(--brand)"></i>นอน</span><span><i style="background:var(--acc)"></i>กินนม</span><span><i style="background:#9a6a2f"></i>อึ</span></div></div>
   <div class="card"><h2>สรุปรายวัน 14 วันล่าสุด</h2><div class="scroll"><table id="hist"></table></div>
   <p class="note">แตะวันที่เพื่อดูรายละเอียดของวันนั้น</p></div>
 </section>
@@ -259,7 +260,7 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
     <div class="row"><button class="btn" id="bk">สำรองข้อมูล</button><label class="btn alt" for="rs" style="display:flex;align-items:center;justify-content:center;margin:0;color:var(--ink)">กู้คืนข้อมูล</label><input id="rs" type="file" accept=".json,application/json" class="hide"></div>
     <div class="row"><button class="btn alt" id="csv">ดาวน์โหลด CSV (Excel)</button><button class="btn alt" id="copy">คัดลอกสรุปวันนี้</button></div>
     <p class="note" id="persist"></p>
-    <p class="note">เวอร์ชันแอป: 2026-12-21 (18)</p>
+    <p class="note">เวอร์ชันแอป: 2026-12-21 (19)</p>
   </div>
   <div class="card">
     <h2>เมื่อไหร่ควรพาไปหาหมอ</h2>
@@ -440,7 +441,7 @@ function render(){
 }
 function rToday(){
   const s=summarize(cur),list=entries(cur);
-  const st=[[fmtAmt(s.formula),'นมชง'],[fmtAmt(s.bmilk),'นมแม่ขวด'],[s.bf+' ครั้ง','เข้าเต้า '+s.bfmin+' น.'],[dur(s.sleep).replace(' น.',''),'นอนรวม'],[s.pee+' · '+s.poo,'ฉี่ · อึ (ครั้ง)'],[s.pump?fmtAmt(s.pump):'–','ปั๊มได้']];
+  const st=[[fmtAmt(s.formula),'นมชง'],[fmtAmt(s.bmilk),'นมแม่ขวด'],[s.bf+' ครั้ง','เข้าเต้า '+s.bfmin+' น.'],[(Math.round(s.sleep/36e4)/10)+' ชม.','นอนรวม'],[s.pee+' · '+s.poo,'ฉี่ · อึ (ครั้ง)'],[s.pump?fmtAmt(s.pump):'–','ปั๊มได้']];
   $('#stats').innerHTML=st.map(([b,l])=>`<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join('');
   // since last feed
   let lf=null;for(const k in days)for(const e of entries(k))if((e.type==='bottle'||e.type==='breast')&&(!lf||e.t>lf.t))lf=e;
@@ -483,9 +484,10 @@ function lastKeys(n){const t=new Date(),a=[];for(let i=n-1;i>=0;i--){const d=new
 function colChart(title,keys,vals,col,fmt,unit,ref){
   const n=keys.length,today=dkey(new Date());
   const full=vals.filter((v,i)=>keys[i]!==today),avg=full.length?full.reduce((a,b)=>a+b,0)/full.length:0;
+  if(!vals.some(v=>v>0))return`<div class="ch"><h3>${title} <span>ยังไม่มีข้อมูลช่วงนี้</span></h3></div>`;
   const mx=Math.max(ref||0,...vals)*1.1||1;
   const step=n<=7?1:n<=30?5:15;
-  return`<div class="ch"><h3>${title} <span>เฉลี่ย ${esc(fmt(avg))} ${unit}/วัน</span></h3><div class="cols">${vals.map((v,i)=>`<div class="${keys[i]===today?'part':''}" style="height:${v/mx*100}%;background:${col}" title="${esc(thDate(parseKey(keys[i]),{day:'numeric',month:'short'}))}: ${esc(fmt(v))} ${unit}"></div>`).join('')}${ref?`<span class="ref" style="bottom:${ref/mx*100}%"><em>เกณฑ์ ${ref}</em></span>`:''}</div><div class="xl">${keys.map((k,i)=>`<span>${(n-1-i)%step===0?parseKey(k).getDate():''}</span>`).join('')}</div></div>`;
+  return`<div class="ch"><h3>${title} <span>เฉลี่ย ${esc(fmt(avg))} ${unit}/วัน</span></h3><div class="cols">${vals.map((v,i)=>`<div class="${keys[i]===today?'part':''}" style="height:${v/mx*100}%" title="${esc(thDate(parseKey(keys[i]),{day:'numeric',month:'short'}))}: ${esc(fmt(v))} ${unit}">${n<=7&&v?'<b>'+esc(fmt(v))+'</b>':''}</div>`).join('')}${ref?`<span class="ref" style="bottom:${ref/mx*100}%"><em>เกณฑ์ ${ref}</em></span>`:''}</div><div class="xl">${keys.map((k,i)=>`<span>${(n-1-i)%step===0?parseKey(k).getDate():''}</span>`).join('')}</div></div>`;
 }
 function rCharts(){
   const keys=lastKeys(rng),ss=keys.map(summarize);
@@ -507,8 +509,8 @@ function rCharts(){
   $('#pattern').innerHTML=pk.map(k=>{
     const d0=parseKey(k).getTime(),d1=d0+864e5;let h='';
     for(const e of all){
-      if(e.type==='sleep'){const a=Math.max(e.t,d0),b=Math.min(e.te||Date.now(),d1);if(b>a)h+=`<i style="left:${(a-d0)/864e5*100}%;width:${(b-a)/864e5*100}%;background:#5b6fe0"></i>`}
-      else if(e.t>=d0&&e.t<d1&&(e.type==='bottle'||e.type==='breast'||e.type==='poo'))h+=`<i style="left:${(e.t-d0)/864e5*100}%;width:3px;background:${e.type==='poo'?'#9a6a2f':'#ff5a4e'}"></i>`;
+      if(e.type==='sleep'){const a=Math.max(e.t,d0),b=Math.min(e.te||Date.now(),d1);if(b>a)h+=`<i style="left:${(a-d0)/864e5*100}%;width:${(b-a)/864e5*100}%;background:var(--brand)"></i>`}
+      else if(e.t>=d0&&e.t<d1&&(e.type==='bottle'||e.type==='breast'||e.type==='poo'))h+=`<i style="left:${(e.t-d0)/864e5*100}%;width:3px;background:${e.type==='poo'?'#9a6a2f':'var(--acc)'}"></i>`;
     }
     return`<div class="prow"><b>${esc(thDate(parseKey(k),{day:'numeric',month:'short'}))}</b><div class="pbar">${h}</div></div>`;
   }).join('');
