@@ -148,6 +148,8 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
   <div id="stkcard"></div>
   <div id="vacbanner"></div>
   <div class="card"><h2>รายการของวัน</h2><ul class="list" id="list"></ul></div>
+  <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">📝 โน้ตของวันนี้</h2><button class="btn alt" data-nav="notes" style="min-height:40px;padding:0 12px;font-size:14px">โน้ตทั้งหมด</button></div>
+    <ul class="list" id="nlist"></ul><button class="btn alt" data-q="note" style="width:100%;margin-top:8px">+ เขียนโน้ต</button></div>
 </section>
 
 <section id="v-hist" class="hide">
@@ -179,6 +181,13 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
     <button class="btn" id="addg" style="width:100%;margin-top:8px">+ เพิ่มการชั่ง/วัด</button>
     <ul class="list" id="glist"></ul>
   </div>
+</section>
+
+<section id="v-notes" class="hide">
+  <div class="card"><div class="row" style="margin:0 0 8px;align-items:center"><button class="btn alt" data-nav="today" style="flex:0 0 auto;padding:0 14px">‹ กลับ</button><h2 style="margin:0;flex:1">📝 โน้ตทั้งหมด</h2></div>
+    <input id="nsearch" type="search" placeholder="ค้นหาโน้ต เช่น หมอ, ตัวเหลือง">
+    <button class="btn" data-q="note" style="width:100%;margin-top:10px">+ เขียนโน้ต</button></div>
+  <div class="card"><ul class="list" id="nall"></ul></div>
 </section>
 
 <section id="v-appt" class="hide">
@@ -247,7 +256,7 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
     <div class="row"><button class="btn" id="bk">สำรองข้อมูล</button><label class="btn alt" for="rs" style="display:flex;align-items:center;justify-content:center;margin:0;color:var(--ink)">กู้คืนข้อมูล</label><input id="rs" type="file" accept=".json,application/json" class="hide"></div>
     <div class="row"><button class="btn alt" id="csv">ดาวน์โหลด CSV (Excel)</button><button class="btn alt" id="copy">คัดลอกสรุปวันนี้</button></div>
     <p class="note" id="persist"></p>
-    <p class="note">เวอร์ชันแอป: 2026-12-21 (16)</p>
+    <p class="note">เวอร์ชันแอป: 2026-12-21 (17)</p>
   </div>
   <div class="card">
     <h2>เมื่อไหร่ควรพาไปหาหมอ</h2>
@@ -423,6 +432,7 @@ function render(){
   if(view==='mom')rMom();
   if(view==='stock')rStock();
   if(view==='appt')rAppt();
+  if(view==='notes')rNotes();
   rNav();
 }
 function rToday(){
@@ -452,7 +462,9 @@ function rToday(){
     return`<button class="q${on?' on':''}" data-q="${k}" style="--qc:${TYPES[k].c}">${prof.emo===false?svg(ic[k]?k:(k==='pump'?'pump':'bottle')):'<span class="em" aria-hidden="true">'+(on?'🌞':EMO[k])+'</span>'}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
   }).join('');
   // list
-  const lst=[...list].reverse();
+  const lst=[...list].filter(e=>e.type!=='note').reverse();
+  const nts=list.filter(e=>e.type==='note').reverse();
+  $('#nlist').innerHTML=nts.length?nts.map(e=>noteRow(e)).join(''):'<li class="empty">ยังไม่มีโน้ตของวันนี้</li>';
   $('#list').innerHTML=lst.length?lst.map(e=>{
     const warn=(e.type==='poo'&&/⚠/.test(e.color||''))||(e.type==='temp'&&e.v>=37.5);
     return`<li data-e="${esc(e.id)}" role="button" tabindex="0"><span class="t">${esc(hm(e.t))}</span><span class="dot" style="background:${colr(e)}"></span><span class="d">${esc(lab(e))}${warn?' ⚠':''}<small>${esc([detail(e),e.memo].filter(Boolean).join(' · '))}</small></span></li>`;
@@ -556,9 +568,9 @@ function drawG(pts){
 const NAV=[['today','home','วันนี้'],['hist','hist','ย้อนหลัง'],['vac','vac','วัคซีน'],['grow','grow','เติบโต'],['mom','mom','คุณแม่'],['me','me','ข้อมูลลูก']];
 function rNav(){
   $('#nav').innerHTML=NAV.map(([k,i,n])=>`<button data-nav="${k}" class="${view===k?'on':''}" aria-current="${view===k}">${svg(i)}${n}</button>`).join('');
-  for(const k of[...NAV.map(n=>n[0]),'stock','appt'])$('#v-'+k).classList.toggle('hide',view!==k);
+  for(const k of[...NAV.map(n=>n[0]),'stock','appt','notes'])$('#v-'+k).classList.toggle('hide',view!==k);
 }
-function setView(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);render();scrollTo(0,0)}
+function setView(v){if(v==='today'&&view==='notes')cur=dkey(new Date());view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);render();scrollTo(0,0)}
 
 /* ---------- sheets ---------- */
 const sheet=$('#sheet'),panel=$('#panel');
@@ -606,7 +618,7 @@ function quick(k){
   if(k==='temp')return open(`<h3>วัดไข้ (°C)</h3><div class="chips">${[36.5,36.8,37,37.2,37.5,38,38.5].map(v=>`<button class="chip" data-tv="${v}">${v}</button>`).join('')}</div><label for="otv">ค่าอื่น</label><div class="row" style="margin-top:0"><input id="otv" type="number" inputmode="decimal" step="0.1"><button class="btn" id="tvgo">บันทึก</button></div>`);
   if(k==='med')return open(`<h3>ยา / วิตามิน</h3><div class="chips">${['วิตามินรวม','ธาตุเหล็ก','ยาลดไข้','ยาแก้ท้องอืด','ยาหยอดตา'].map(x=>`<button class="chip" data-med="${x}">${x}</button>`).join('')}</div><label for="omed">ชื่อยาและขนาด</label><div class="row" style="margin-top:0"><input id="omed"><button class="btn" id="medgo">บันทึก</button></div>`);
   if(k==='tummy')return open(`<h3>นอนคว่ำ (tummy time)</h3><div class="chips">${[2,3,5,10,15].map(m=>`<button class="chip" data-tm="${m}">${m} นาที</button>`).join('')}</div>`);
-  if(k==='note')return open(`<h3>โน้ต</h3><div class="chips">${['ตัวเหลือง','สะดือหลุด','แหวะนม','ร้องกวนมาก','ผื่น','สะอึก','ยิ้มครั้งแรก'].map(x=>`<button class="chip" data-nq="${x}">${x}</button>`).join('')}</div><label for="onote">เขียนเอง</label><textarea id="onote"></textarea><button class="btn" id="notego" style="width:100%;margin-top:8px">บันทึก</button>`);
+  if(k==='note')return open(`<h3>📝 เขียนโน้ต</h3><label for="ntitle">หัวข้อ</label><input id="ntitle" placeholder="เช่น คำแนะนำจากหมอ"><div class="chips">${['คำแนะนำจากหมอ','อาการลูก','ตัวเหลือง','สะดือ','พัฒนาการ','ครั้งแรกของลูก','เรื่องให้นม','อื่นๆ'].map(x=>`<button class="chip" data-nt="${x}">${x}</button>`).join('')}</div><label for="onote">รายละเอียด</label><textarea id="onote" style="min-height:120px"></textarea><button class="btn" id="notego" style="width:100%;margin-top:8px">บันทึกโน้ต</button>`);
 }
 function addAmt(k,a){if(!(a>0))return;const e={type:k,amt:+a,u:prof.unit};if(k==='bottle')e.kind=pref.kind;
   const ps=$('#pstk'),us=$('#ustk');
@@ -628,6 +640,9 @@ function apRow(a){const t=apT(a),dd=Math.ceil((new Date(a.d+'T00:00')-new Date(d
   const tag=a.done?['done','ไปแล้ว']:dd<0?['due','เลยนัด']:dd===0?['due','วันนี้']:dd<=3?['soon','อีก '+dd+' วัน']:['later','อีก '+dd+' วัน'];
   return`<div class="vac" data-ap="${esc(a.id)}" role="button" tabindex="0"><span class="d">${a.who==='แม่'?'👩':'👶'} <b>${esc(a.what||'นัดหมอ')}</b><small>${esc(thDate(new Date(t),{weekday:'short',day:'numeric',month:'short',year:'2-digit'}))}${a.tm?' · '+esc(a.tm)+' น.':''}${a.place?' · '+esc(a.place):''}</small>${a.note?'<small>📝 '+esc(a.note)+'</small>':''}</span><span class="tag ${tag[0]}">${esc(tag[1])}</span></div>`}
 function apList(){return Object.values(appts).sort((x,y)=>apT(x)-apT(y))}
+function noteRow(e,full){return`<li data-e="${esc(e.id)}" data-ek="${dkey(new Date(e.t))}" role="button" tabindex="0"><span class="t">${full?esc(thDate(new Date(e.t),{day:'numeric',month:'short'}))+'<br><small style="font-weight:400">'+esc(hm(e.t))+'</small>':esc(hm(e.t))}</span><span class="d"><b style="font-weight:600">${esc(e.title||'โน้ต')}</b><small style="white-space:pre-wrap">${esc(e.memo||'')}</small></span></li>`}
+function rNotes(){const q=($('#nsearch').value||'').trim().toLowerCase();const all=[];for(const k in days)for(const e of entries(k))if(e.type==='note'&&(!q||((e.title||'')+' '+(e.memo||'')).toLowerCase().includes(q)))all.push(e);
+  all.sort((a,b)=>b.t-a.t);$('#nall').innerHTML=all.length?all.map(e=>noteRow(e,1)).join(''):`<li class="empty">${q?'ไม่พบโน้ตที่ค้นหา':'ยังไม่มีโน้ต'}</li>`}
 function rApCard(){
   const today=dkey(new Date()),up=apList().filter(a=>!a.done&&a.d>=today);
   $('#apcard').innerHTML=`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="font-size:17px;margin:0">📅 นัดพบหมอ</h2><button class="btn alt" data-nav="appt" style="min-height:40px;padding:0 12px;font-size:14px">ดูทั้งหมด / เพิ่มนัด</button></div>${up.length?up.slice(0,2).map(apRow).join(''):'<p class="note">ยังไม่มีนัด แตะ "เพิ่มนัด" เพื่อบันทึกนัดของแม่หรือลูก</p>'}</div>`;
@@ -706,8 +721,8 @@ panel.addEventListener('click',ev=>{
   if(d.med)add({type:'med',what:d.med});
   if(b.id==='medgo'&&$('#omed').value.trim())add({type:'med',what:$('#omed').value.trim()});
   if(d.tm)add({type:'tummy',min:+d.tm});
-  if(d.nq)add({type:'note',memo:d.nq});
-  if(b.id==='notego'&&$('#onote').value.trim())add({type:'note',memo:$('#onote').value.trim()});
+  if(d.nt){$('#ntitle').value=d.nt==='อื่นๆ'?'':d.nt;panel.querySelectorAll('[data-nt]').forEach(x=>x.classList.toggle('on',x===b));$('#onote').focus()}
+  if(b.id==='notego'){const t=$('#ntitle').value.trim(),m=$('#onote').value.trim();if(t||m)add({type:'note',title:t||'โน้ต',memo:m});else $('#ntitle').focus()}
   if(d.act)actions[d.act](d.id);
 });
 function addTemp(v){if(!(v>30&&v<45))return;add({type:'temp',v});
@@ -727,12 +742,13 @@ function editEntry(id){
     poo:()=>'<label>ประเภท</label>'+ch('swap',['อึ','ฉี่'],['อึ'])+'<label>สี</label>'+ch('pc',POO.map(x=>x[0]),[e.color])+'<label>ลักษณะ</label>'+ch('tex',PTEX,split(e.tex),1)+`<label class="sw" style="color:var(--ink)"><input type="checkbox" id="epee" ${e.pee?'checked':''} style="width:24px;min-height:24px"> มีฉี่ด้วย</label>`,
     pump:()=>'<label>นมที่ปั๊มได้</label>'+ch('pdest',['เก็บเข้าสต๊อก','ให้ลูกกินเลย','ไม่ได้เก็บ'],[e.dest||''])+'<p class="note">การแก้ตรงนี้เปลี่ยนแค่ป้ายกำกับ ถ้าต้องแก้สต๊อกหรือมื้อนม ให้แก้ที่รายการนั้นโดยตรง</p>',
     med:()=>`<label for="ewhat">ชื่อยาและขนาด</label><input id="ewhat" value="${esc(e.what||'')}">`,
+    note:()=>`<label for="etitle">หัวข้อ</label><input id="etitle" value="${esc(e.title||'')}" placeholder="โน้ต">`,
     tummy:()=>`<label for="emin">นาที</label><input id="emin" type="number" inputmode="numeric" value="${esc(e.min||'')}">`,
     pee:()=>'<label>เปลี่ยนเป็น</label>'+ch('swap',['ฉี่','อึ'],['ฉี่'])
   }[e.type];
   const xtra=ex?ex():'';
   const te=e.type==='sleep'?`<label for="ete">ตื่นเวลา</label><input id="ete" type="datetime-local" value="${e.te?toLocalInput(e.te):''}">`:'';
-  open(`<h3>${esc(lab(e))}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${xtra}${amt}${tv}<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}"><div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
+  open(`<h3>${esc(lab(e))}</h3><p class="note">${esc(detail(e))}</p><label for="et">${e.type==='sleep'?'เริ่มหลับ':'เวลา'}</label><input id="et" type="datetime-local" value="${toLocalInput(e.t)}">${te}${xtra}${amt}${tv}${e.type==='note'?`<label for="em">รายละเอียด</label><textarea id="em" style="min-height:120px">${esc(e.memo||'')}</textarea>`:`<label for="em">หมายเหตุ</label><input id="em" value="${esc(e.memo||'')}">`}<div class="row"><button class="btn del" data-act="del" data-id="${esc(id)}">ลบ</button><button class="btn" data-act="save" data-id="${esc(id)}">บันทึก</button></div>`);
 }
 const actions={
   pfeed(a){const pt=new Date($('#ppt').value).getTime()||Date.now(),ft=new Date($('#pft').value).getTime()||pt,fa=parseFloat($('#pfa').value)||+a;
@@ -755,7 +771,7 @@ const actions={
   del(id){const e=entries(cur).find(x=>x.id===id);if(e)putEntry(cur,{...e,del:true});close()},
   save(id){
     const e={...entries(cur).find(x=>x.id===id)};const nt=new Date($('#et').value).getTime();
-    if(nt)e.t=nt;e.memo=$('#em').value.trim();
+    if(nt)e.t=nt;e.memo=$('#em').value.trim();if($('#etitle'))e.title=$('#etitle').value.trim()||'โน้ต';
     if($('#eamt'))e.amt=parseFloat($('#eamt').value)||e.amt;
     if($('#etv'))e.v=parseFloat($('#etv').value)||e.v;
     if($('#ete')){const x=new Date($('#ete').value).getTime();e.te=x||null}
@@ -795,7 +811,7 @@ document.addEventListener('click',ev=>{
   const d=t.dataset;
   if(d.q)quick(d.q);
   else if(d.nav)setView(d.nav);
-  else if(d.e)editEntry(d.e);
+  else if(d.e){if(d.ek)cur=d.ek;editEntry(d.e)}
   else if(d.k&&t.tagName==='TR'){cur=d.k;setView('today')}
   else if(d.v)editVac(d.v);
   else if(d.g)editGrow(d.g);
@@ -809,6 +825,7 @@ $('#next').onclick=()=>{const d=parseKey(cur);d.setDate(d.getDate()+1);const k=d
 $('#s-epi').onclick=()=>{vtab='epi';rVac()};$('#s-opt').onclick=()=>{vtab='opt';rVac()};
 $('#addg').onclick=()=>editGrow(null);
 $('#sadd').onclick=()=>stockForm(null);
+$('#nsearch').oninput=()=>rNotes();
 $('#apadd').onclick=()=>apForm(null);
 $('#rng').onclick=ev=>{const b=ev.target.closest('[data-rng]');if(!b)return;rng=+b.dataset.rng;$('#rng').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rCharts()};
 $('#gseg').onclick=ev=>{const b=ev.target.closest('[data-gf]');if(!b)return;gf=b.dataset.gf;$('#gseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rGrow()};
@@ -952,8 +969,8 @@ $('#csv').onclick=async()=>{
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\n');
   saveFile('baby-log-'+dkey(new Date())+'.csv',csv,'text/csv');
 };
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((NAV.some(n=>n[0]===h)||h==='stock'||h==='appt')&&h!==view){view=h;render()}});
-{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)||h==='stock'||h==='appt')view=h}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((NAV.some(n=>n[0]===h)||h==='stock'||h==='appt'||h==='notes')&&h!==view){view=h;render()}});
+{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)||h==='stock'||h==='appt'||h==='notes')view=h}
 setInterval(()=>{if(!sheet.classList.contains('open')&&view==='today')rToday()},60000);
 new ResizeObserver(()=>{if(view==='grow')rGrow()}).observe(document.body);
 fillProf();render();
