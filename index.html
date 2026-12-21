@@ -52,6 +52,7 @@ main{position:relative;z-index:1;max-width:760px;margin:-44px auto 0;padding:0 1
 .swatches{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}.swatches button{width:48px;height:48px;border-radius:50%;border:3px solid transparent}.swatches button.on{border-color:var(--ink)}
 .emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:6px 0 12px}.emos button{font-size:28px;height:52px;border-radius:12px;background:var(--brand2)}.emos button.on{outline:3px solid var(--brand)}
 header{position:relative;overflow:hidden}.deco{position:absolute;right:10px;top:calc(6px + env(safe-area-inset-top));font-size:22px;opacity:.5;letter-spacing:6px;pointer-events:none}
+.q.cc{background:var(--cc);color:#24283f}
 .q:active{transform:scale(.96)}
 .q.on{background:var(--acc);color:#fff}
 .q small{font-size:12px;font-weight:400}
@@ -246,6 +247,8 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
   <div class="card">
     <h2>ตกแต่งแอป</h2>
     <label>สีธีม</label><div class="swatches" id="sws"></div>
+    <label>สีปุ่มบันทึก (แตะปุ่มเพื่อเปลี่ยนสี)</label><div class="grid" id="bcols" style="margin:6px 0 8px"></div>
+    <div class="row" style="margin-top:0"><button class="btn alt" id="bcall" style="font-size:14px">ใช้สีเดียวกันทุกปุ่ม</button><button class="btn alt" id="bcreset" style="font-size:14px">กลับเป็นสีเดิม</button></div>
     <label>อิโมจิประจำตัวลูก</label><div class="emos" id="emos"></div>
     <label class="sw" style="color:var(--ink)"><input id="p-emo" type="checkbox" style="width:24px;min-height:24px"> ใช้อิโมจิบนปุ่มบันทึก</label>
   </div>
@@ -256,7 +259,7 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
     <div class="row"><button class="btn" id="bk">สำรองข้อมูล</button><label class="btn alt" for="rs" style="display:flex;align-items:center;justify-content:center;margin:0;color:var(--ink)">กู้คืนข้อมูล</label><input id="rs" type="file" accept=".json,application/json" class="hide"></div>
     <div class="row"><button class="btn alt" id="csv">ดาวน์โหลด CSV (Excel)</button><button class="btn alt" id="copy">คัดลอกสรุปวันนี้</button></div>
     <p class="note" id="persist"></p>
-    <p class="note">เวอร์ชันแอป: 2026-12-21 (17)</p>
+    <p class="note">เวอร์ชันแอป: 2026-12-21 (18)</p>
   </div>
   <div class="card">
     <h2>เมื่อไหร่ควรพาไปหาหมอ</h2>
@@ -459,7 +462,8 @@ function rToday(){
     const bf=ongoingBF();
     if(k==='breast'&&bf)return`<button class="q on" data-q="breast" style="--qc:${TYPES.breast.c}">${prof.emo===false?svg('breast'):'<span class="em" aria-hidden="true">⏹️</span>'}หยุดให้นม<small>${esc(dur(Date.now()-bf.t))} · ${esc(bf.side||'')}</small></button>`;
     const on=k==='sleep'&&sl;
-    return`<button class="q${on?' on':''}" data-q="${k}" style="--qc:${TYPES[k].c}">${prof.emo===false?svg(ic[k]?k:(k==='pump'?'pump':'bottle')):'<span class="em" aria-hidden="true">'+(on?'🌞':EMO[k])+'</span>'}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
+    const cc=(prof.bcol||{})[k];
+    return`<button class="q${on?' on':''}${cc&&!on?' cc':''}" data-q="${k}" style="--qc:${TYPES[k].c}${cc?';--cc:'+cc:''}">${prof.emo===false?svg(ic[k]?k:(k==='pump'?'pump':'bottle')):'<span class="em" aria-hidden="true">'+(on?'🌞':EMO[k])+'</span>'}${on?'ตื่นแล้ว':TYPES[k].n}${on?'<small>'+esc(dur(Date.now()-sl.t))+'</small>':''}</button>`;
   }).join('');
   // list
   const lst=[...list].filter(e=>e.type!=='note').reverse();
@@ -937,6 +941,7 @@ const avH=a=>AVF[a]?`<span style="display:inline-block;filter:${AVF[a][1]}">${AV
 const AVS=['👶','👶🏻','👦','👦🏻','🧒🏻','👼','🤴','ม้าฟ้า','🐴','🐎','ม้าชมพู','ยูนิคอร์นฟ้า','🍼','🧸','🐣','🐥','🐰','🐻','🐼','🐨','🦁','🐯','🐶','🐱','🦊','🐳','🦄','🌈','⭐','🌙','☀️','🌸','🌼','🍓','🍑','🎀','🚀','🦕','💙','💗','🤍'];
 const DECO={'ม้าฟ้า':'💙⭐','ม้าชมพู':'💗🌸','ยูนิคอร์นฟ้า':'🌈✨','👦':'⚽⭐','👦🏻':'🚗⭐','🐴':'🥕⭐','👶':'🍼⭐','🧸':'⭐🌙','🐣':'🌼🐥','🐰':'🥕🌸','🐻':'🍯⭐','🐳':'🫧🌊','🦄':'🌈✨','🌈':'☁️✨','🚀':'⭐🌙','🦕':'🌿⭐','🌸':'🌸🌼','🍓':'🍓💗'};
 function applyDeco(){
+  if(typeof rBcols==='function'&&$('#bcols'))try{rBcols()}catch(e){}
   let c;
   const th=[...THEMES,...PASTEL].find(t=>t[1]===prof.theme)||THEMES[0];c=th[1];const rs=document.documentElement.style;
   rs.setProperty('--brand',th[2]||th[1]);rs.setProperty('--hdr',th[1]);rs.setProperty('--hink',th[2]?'#24283f':'#fff');
@@ -949,6 +954,15 @@ function applyDeco(){
 }
 function setDeco(o){prof={...prof,...o};putMetaL('profile',prof);applyDeco();render()}
 $('#sws').onclick=ev=>{const b=ev.target.closest('[data-th]');if(b)setDeco({theme:b.dataset.th})};
+const PCOL=['#ffd1e3','#ffc2c8','#ffd9c7','#ffe9b3','#fff6c2','#d6f2c9','#c6f0e1','#c9ecf7','#bfe3ff','#cfd8ff','#e2d4ff','#ececec'];
+const QK=['formula','bmilk','breast','pump','pee','poo','sleep','temp','med','bath','tummy','note'];
+const QE={formula:'🍼',bmilk:'🥛',breast:'🤱',pump:'🫗',pee:'💧',poo:'💩',sleep:'😴',temp:'🌡️',med:'💊',bath:'🛁',tummy:'🐢',note:'📝'};
+function rBcols(){const bc=prof.bcol||{};$('#bcols').innerHTML=QK.map(k=>`<button class="q${bc[k]?' cc':''}" data-bc="${k}" style="--qc:${TYPES[k].c}${bc[k]?';--cc:'+bc[k]:''};min-height:64px"><span class="em" aria-hidden="true">${QE[k]}</span>${TYPES[k].n}</button>`).join('')}
+function pickCol(title,cb){open(`<h3>${esc(title)}</h3><div class="swatches">${PCOL.map(c=>`<button data-pc2="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div><button class="btn alt" data-pc2="" style="width:100%">สีเดิม</button>`);
+  panel.onclick=ev=>{const b=ev.target.closest('[data-pc2]');if(!b)return;cb(b.dataset.pc2);close()}}
+$('#bcols').onclick=ev=>{const b=ev.target.closest('[data-bc]');if(!b)return;const k=b.dataset.bc;pickCol('สีปุ่ม '+TYPES[k].n,c=>{const bc={...(prof.bcol||{})};if(c)bc[k]=c;else delete bc[k];setDeco({bcol:bc})})};
+$('#bcall').onclick=()=>pickCol('สีเดียวกันทุกปุ่ม',c=>{const bc={};if(c)for(const k of QK)bc[k]=c;setDeco({bcol:bc})});
+$('#bcreset').onclick=()=>setDeco({bcol:{}});
 $('#emos').onclick=ev=>{const b=ev.target.closest('[data-av]');if(b)setDeco({avatar:b.dataset.av})};
 $('#p-emo').onchange=ev=>setDeco({emo:ev.target.checked});
 $('#av').onclick=()=>{setView('me');setTimeout(()=>$('#emos').scrollIntoView({block:'center'}),50)};
