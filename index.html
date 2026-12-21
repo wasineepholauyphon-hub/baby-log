@@ -247,6 +247,7 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
     <div class="row"><button class="btn" id="bk">สำรองข้อมูล</button><label class="btn alt" for="rs" style="display:flex;align-items:center;justify-content:center;margin:0;color:var(--ink)">กู้คืนข้อมูล</label><input id="rs" type="file" accept=".json,application/json" class="hide"></div>
     <div class="row"><button class="btn alt" id="csv">ดาวน์โหลด CSV (Excel)</button><button class="btn alt" id="copy">คัดลอกสรุปวันนี้</button></div>
     <p class="note" id="persist"></p>
+    <p class="note">เวอร์ชันแอป: 2026-12-21 (16)</p>
   </div>
   <div class="card">
     <h2>เมื่อไหร่ควรพาไปหาหมอ</h2>
@@ -988,7 +989,13 @@ $('#rs').onchange=async ev=>{
   let ok=false;try{ok=navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('#persist').textContent=(ok?'เครื่องนี้ล็อกข้อมูลไว้ไม่ให้ถูกลบอัตโนมัติแล้ว':'')+(standalone?'':' · แนะนำ: เพิ่มแอปไว้ที่หน้าจอโฮม (Safari: ปุ่มแชร์ > เพิ่มไปยังหน้าจอโฮม, Chrome: เมนู ⋮ > ติดตั้งแอป) ข้อมูลจะปลอดภัยกว่า');
-  if('serviceWorker' in navigator)try{await navigator.serviceWorker.register('sw.js')}catch(e){}
+  if('serviceWorker' in navigator)try{
+    const reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+    const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded&&!sheet.classList.contains('open')){reloaded=true;location.reload()}});
+    const chk=()=>reg.update().catch(()=>{});chk();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  }catch(e){}
 })();
 addEventListener('storage',e=>{if(e.key===LS)location.reload()});
 }
