@@ -225,6 +225,9 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
     <label for="p-name">ชื่อลูก (เปลี่ยนได้ตลอด)</label><input id="p-name" placeholder="พิมพ์ชื่อเล่นของลูก">
     <label for="p-bd">วันเกิด</label><input id="p-bd" type="date">
     <label for="p-sex">เพศ</label><select id="p-sex"><option value="ช">ชาย</option><option value="ญ">หญิง</option></select>
+    <div class="row" style="margin-top:0"><div><label for="p-bt">เวลาเกิด</label><input id="p-bt" type="time"></div><div><label for="p-bw">น้ำหนักแรกเกิด (กรัม)</label><input id="p-bw" type="number" inputmode="numeric" placeholder="เช่น 3200"></div></div>
+    <label for="p-bl">ความยาว/ส่วนสูงแรกเกิด (ซม.)</label><input id="p-bl" type="number" inputmode="decimal" step="0.1" placeholder="เช่น 50">
+    <label for="p-blood">กรุ๊ปเลือดลูก</label><select id="p-blood"><option value="">ยังไม่ทราบ</option><option>A</option><option>B</option><option>AB</option><option>O</option><option>A Rh-</option><option>B Rh-</option><option>AB Rh-</option><option>O Rh-</option></select>
     <label for="p-unit">หน่วยนม</label><select id="p-unit"><option value="oz">ออนซ์ (oz)</option><option value="ml">มิลลิลิตร (ml)</option></select>
     <label class="sw" style="margin-top:12px;color:var(--ink)"><input id="p-hbv" type="checkbox" style="width:24px;min-height:24px"> แม่เป็นพาหะไวรัสตับอักเสบบี (ลูกต้องได้ HB2 ตอน 1 เดือน)</label>
     <button class="btn" id="psave" style="width:100%;margin-top:12px">บันทึกข้อมูลลูก</button>
@@ -405,7 +408,7 @@ function detail(e){
 /* ---------- render ---------- */
 function render(){
   $('#bname').textContent=prof.name||'แตะเพื่อใส่ชื่อลูก';
-  $('#bage').textContent=ageText();
+  $('#bage').textContent=ageText()+[prof.bw?' · เกิด '+Number(prof.bw).toLocaleString()+' ก.':'',prof.blood?' · กรุ๊ป '+prof.blood:''].join('');
   const today=dkey(new Date());
   $('#dlabel').textContent=cur===today?'วันนี้ · '+thDate(parseKey(cur),{day:'numeric',month:'short'}):thDate(parseKey(cur),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   $('#next').disabled=cur>=today;$('#next').style.opacity=cur>=today?.3:1;
@@ -533,7 +536,7 @@ function nextVac(){
   return{label:mLabel(m),items,date,rel:diff<0?'เลยกำหนดมา '+(-diff)+' วัน':diff===0?'วันนี้':'อีก '+diff+' วัน'};
 }
 function rGrow(){
-  const g=Object.entries(growth).map(([id,v])=>({id,...v})).sort((a,b)=>a.d<b.d?1:-1);
+  const g=Object.entries(growth).map(([id,v])=>({id,...v})).concat((prof.bw||prof.bl)&&prof.bd&&!Object.values(growth).some(x=>x.d===prof.bd)?[{id:'',d:prof.bd,w:prof.bw?String(prof.bw/1000):'',l:prof.bl||'',birth:1}]:[]).sort((a,b)=>a.d<b.d?1:-1);
   $('#glist').innerHTML=g.length?g.map(x=>`<li data-g="${esc(x.id)}" role="button" tabindex="0"><span class="d">${esc(thDate(parseKey(x.d)))}<small>${[x.w?x.w+' กก.':'',x.l?'ยาว '+x.l+' ซม.':'',x.h?'รอบศีรษะ '+x.h+' ซม.':''].filter(Boolean).map(esc).join(' · ')}</small></span></li>`).join(''):'<li class="empty">ยังไม่มีข้อมูล เพิ่มทุกครั้งที่ชั่งน้ำหนักหรือไปตรวจ</li>';
   drawG(g.filter(x=>x[gf]).reverse());
 }
@@ -924,8 +927,8 @@ $('#sws').onclick=ev=>{const b=ev.target.closest('[data-th]');if(b)setDeco({them
 $('#emos').onclick=ev=>{const b=ev.target.closest('[data-av]');if(b)setDeco({avatar:b.dataset.av})};
 $('#p-emo').onchange=ev=>setDeco({emo:ev.target.checked});
 $('#av').onclick=()=>{setView('me');setTimeout(()=>$('#emos').scrollIntoView({block:'center'}),50)};
-function fillProf(){applyDeco();$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv}
-$('#psave').onclick=()=>{prof={...prof,name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
+function fillProf(){applyDeco();$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv;$('#p-bt').value=prof.bt||'';$('#p-bw').value=prof.bw||'';$('#p-blood').value=prof.blood||'';$('#p-bl').value=prof.bl||''}
+$('#psave').onclick=()=>{prof={...prof,name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked,bt:$('#p-bt').value,bw:$('#p-bw').value,blood:$('#p-blood').value,bl:$('#p-bl').value};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
 function daySummaryText(k){const s=summarize(k);return`${prof.name||'ลูก'} ${thDate(parseKey(k))}\nนมชง ${fmtAmt(s.formula)} · นมแม่ใส่ขวด ${fmtAmt(s.bmilk)} · เข้าเต้า ${s.bf} ครั้ง ${s.bfmin} นาที · รวม ${s.feeds} มื้อ · ฉี่ ${s.pee} · อึ ${s.poo} · นอน ${dur(s.sleep)}`+(s.pump?` · ปั๊ม ${fmtAmt(s.pump)}`:'')+'\n'+entries(k).map(e=>hm(e.t)+' '+lab(e)+' '+detail(e)+(e.memo?' ('+e.memo+')':'')).join('\n')}
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(daySummaryText(dkey(new Date())));toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
 $('#csv').onclick=async()=>{
