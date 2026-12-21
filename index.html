@@ -222,7 +222,9 @@ ul.tips{padding-inline-start:20px;margin:6px 0}
 <section id="v-me" class="hide">
   <div class="card">
     <h2>ข้อมูลลูก</h2>
-    <label for="p-name">ชื่อลูก (เปลี่ยนได้ตลอด)</label><input id="p-name" placeholder="พิมพ์ชื่อเล่นของลูก">
+    <label for="p-name">ชื่อเล่น (แสดงด้านบนของแอป)</label><input id="p-name" placeholder="พิมพ์ชื่อเล่นของลูก">
+    <div class="row" style="margin-top:0"><div><label for="p-fth">ชื่อจริง (ไทย)</label><input id="p-fth"></div><div><label for="p-lth">นามสกุล (ไทย)</label><input id="p-lth"></div></div>
+    <div class="row" style="margin-top:0"><div><label for="p-fen">First name (อังกฤษ)</label><input id="p-fen" autocapitalize="words"></div><div><label for="p-len">Last name (อังกฤษ)</label><input id="p-len" autocapitalize="words"></div></div>
     <label for="p-bd">วันเกิด</label><input id="p-bd" type="date">
     <label for="p-sex">เพศ</label><select id="p-sex"><option value="ช">ชาย</option><option value="ญ">หญิง</option></select>
     <div class="row" style="margin-top:0"><div><label for="p-bt">เวลาเกิด</label><input id="p-bt" type="time"></div><div><label for="p-bw">น้ำหนักแรกเกิด (กรัม)</label><input id="p-bw" type="number" inputmode="numeric" placeholder="เช่น 3200"></div></div>
@@ -930,8 +932,8 @@ $('#sws').onclick=ev=>{const b=ev.target.closest('[data-th]');if(b)setDeco({them
 $('#emos').onclick=ev=>{const b=ev.target.closest('[data-av]');if(b)setDeco({avatar:b.dataset.av})};
 $('#p-emo').onchange=ev=>setDeco({emo:ev.target.checked});
 $('#av').onclick=()=>{setView('me');setTimeout(()=>$('#emos').scrollIntoView({block:'center'}),50)};
-function fillProf(){applyDeco();$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv;$('#p-bt').value=prof.bt||'';$('#p-bw').value=prof.bw||'';$('#p-blood').value=prof.blood||'';$('#p-bl').value=prof.bl||''}
-$('#psave').onclick=()=>{prof={...prof,name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked,bt:$('#p-bt').value,bw:$('#p-bw').value,blood:$('#p-blood').value,bl:$('#p-bl').value};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
+function fillProf(){applyDeco();$('#p-name').value=prof.name||'';$('#p-bd').value=prof.bd||'';$('#p-sex').value=prof.sex||'ช';$('#p-unit').value=prof.unit||'oz';$('#p-hbv').checked=!!prof.hbv;$('#p-bt').value=prof.bt||'';$('#p-bw').value=prof.bw||'';$('#p-blood').value=prof.blood||'';$('#p-bl').value=prof.bl||'';for(const k of['fth','lth','fen','len'])$('#p-'+k).value=prof[k]||''}
+$('#psave').onclick=()=>{prof={...prof,name:$('#p-name').value.trim(),bd:$('#p-bd').value,sex:$('#p-sex').value,unit:$('#p-unit').value,hbv:$('#p-hbv').checked,bt:$('#p-bt').value,bw:$('#p-bw').value,blood:$('#p-blood').value,bl:$('#p-bl').value,fth:$('#p-fth').value.trim(),lth:$('#p-lth').value.trim(),fen:$('#p-fen').value.trim(),len:$('#p-len').value.trim()};putMetaL('profile',prof);render();toast('บันทึกข้อมูลลูกแล้ว')};
 function daySummaryText(k){const s=summarize(k);return`${prof.name||'ลูก'} ${thDate(parseKey(k))}\nนมชง ${fmtAmt(s.formula)} · นมแม่ใส่ขวด ${fmtAmt(s.bmilk)} · เข้าเต้า ${s.bf} ครั้ง ${s.bfmin} นาที · รวม ${s.feeds} มื้อ · ฉี่ ${s.pee} · อึ ${s.poo} · นอน ${dur(s.sleep)}`+(s.pump?` · ปั๊ม ${fmtAmt(s.pump)}`:'')+'\n'+entries(k).map(e=>hm(e.t)+' '+lab(e)+' '+detail(e)+(e.memo?' ('+e.memo+')':'')).join('\n')}
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(daySummaryText(dkey(new Date())));toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
 $('#csv').onclick=async()=>{
